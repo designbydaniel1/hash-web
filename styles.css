@@ -450,6 +450,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   .desktop-only {
     display: inline-flex !important;
   }
+  .hero-card.desktop-only {
+    display: flex !important;
+  }
 }
 
 .home-title-desktop {

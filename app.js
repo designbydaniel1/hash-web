@@ -697,7 +697,7 @@ function renderSeriesDetailScreen(seriesId) {
   return `
     <button class="back-btn" data-action="back">${ICONS.back} Back</button>
 
-    <div class="hero-card surface" style="margin-bottom:16px;">
+    <div class="hero-card surface desktop-only" style="margin-bottom:16px;">
       <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
         <div style="width:96px; flex-shrink:0;">${renderArtworkHtml(series, 'tile-art')}</div>
         <div style="flex:1; min-width:200px;">
@@ -708,6 +708,13 @@ function renderSeriesDetailScreen(seriesId) {
             ${tracks[0] ? `<button class="btn btn-primary btn-sm" data-action="play-ep" data-id="${escapeHtml(tracks[0].id)}" data-queue="series:${escapeHtml(series.id)}">${ICONS.play} Play Latest</button>` : ''}
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="page-header mobile-only" style="margin-bottom:14px;">
+      <div>
+        <h1 class="page-title">${escapeHtml(series.short || series.title)}</h1>
+        <p class="page-subtitle">${tracks.length} shiurim</p>
       </div>
     </div>
 
