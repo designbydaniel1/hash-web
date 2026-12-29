@@ -38,7 +38,8 @@ const ICONS = {
   chevronRight: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   close: `<svg viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
   check: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  share: `<svg viewBox="0 0 24 24" class="icon icon-sm"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M12 16V4M8 8l4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  download: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M12 4v12M8 12l4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   sun: `<svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
   moon: `<svg viewBox="0 0 24 24" class="icon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
   heart: `<svg viewBox="0 0 24 24" class="icon"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.5 5c2.2 0 3.7 1.2 5.5 3.1C13.8 6.2 15.3 5 17.5 5 21.5 5 23.5 9 21.5 12.5 19 16.5 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
@@ -524,7 +525,6 @@ function renderDafScreen() {
             ${player.current?.id === todays.episode.id && player.isPlaying ? ICONS.pause + ' Pause' : ICONS.play + ' Listen'}
           </button>
           <button class="btn btn-white-outline" data-action="open-daf-text" data-id="${escapeHtml(todays.episode.id)}">Read Daf Text</button>
-          <button class="btn btn-white-outline" data-action="open-masechta-map" data-id="${escapeHtml(todays.series.id)}">Masechta Map</button>
         </div>
       </div>
     ` : ''}
@@ -1411,10 +1411,24 @@ function renderPlayerOverlay() {
           ${leftMediaHtml}
 
           <div class="player-tools">
-            <button class="pill-btn" data-action="cycle-speed">${player.speed}× Speed</button>
-            <button class="pill-btn ${saved ? 'active' : ''}" data-action="toggle-save" data-id="${escapeHtml(ep.id)}">${saved ? ICONS.savedFilled + ' Saved' : ICONS.saved + ' Save'}</button>
-            <button class="pill-btn ${sleepLabel ? 'active' : ''}" data-action="cycle-sleep">${ICONS.clock} ${sleepLabel ? sleepLabel : 'Sleep'}</button>
-            <button class="pill-btn" data-action="share-ep" data-id="${escapeHtml(ep.id)}">${ICONS.share} Share</button>
+            <button class="player-tool-btn" data-action="share-ep" data-id="${escapeHtml(ep.id)}">
+              <span class="player-tool-icon">${ICONS.share}</span>
+              <span>Share</span>
+            </button>
+            ${ep.audio && isSecureHttps(ep.audio) ? `
+              <a class="player-tool-btn" href="${escapeHtml(ep.audio)}" download target="_blank" rel="noopener noreferrer">
+                <span class="player-tool-icon">${ICONS.download}</span>
+                <span>Download</span>
+              </a>
+            ` : ''}
+            <button class="player-tool-btn ${saved ? 'active' : ''}" data-action="toggle-save" data-id="${escapeHtml(ep.id)}">
+              <span class="player-tool-icon">${saved ? ICONS.savedFilled : ICONS.saved}</span>
+              <span>${saved ? 'Saved' : 'Save'}</span>
+            </button>
+            <button class="player-tool-btn" data-action="cycle-speed">
+              <span class="player-tool-icon">${player.speed}×</span>
+              <span>Speed</span>
+            </button>
           </div>
 
           ${upNext.length > 0 ? `

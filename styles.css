@@ -1710,11 +1710,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
 .player-tools {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-around;
   gap: 8px;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid var(--divider);
+}
+
+.player-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 60px;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 10px;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.player-tool-btn:hover {
+  opacity: 0.78;
+}
+
+.player-tool-btn.active {
+  color: var(--blue-text);
+}
+
+.player-tool-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 /* Sefaria Daf Text Reader */
