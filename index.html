@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Listen to Daf Yomi, Halacha, Machshava, and Parsha shiurim from Yeshivas Hashevaynu — Rabbi Avi Zakutinsky, Rabbi Yehuda Zakutinsky, and R' Dov Elias." />
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hashevaynu" />
+  <title>Hashevaynu — Torah Shiurim &amp; Daf Yomi</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand" data-action="go-home" role="button" tabindex="0">
+        <img src="assets/logo.png" alt="Hashevaynu logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Hashevaynu</span>
+          <span class="brand-sub">Queens, NY</span>
+        </div>
+      </div>
+
+      <button class="sidebar-search-btn" data-action="open-search" aria-label="Search shiurim">
+        <svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Search shiurim…</span>
+        <kbd>/</kbd>
+      </button>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-mini-action" data-action="toggle-theme" title="Toggle theme">
+          <span id="sidebar-theme-icon"></span>
+          <span id="sidebar-theme-label">Theme</span>
+        </button>
+        <a class="sidebar-mini-action" href="https://www.hashevaynu.org/donate" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.5 5c2.2 0 3.7 1.2 5.5 3.1C13.8 6.2 15.3 5 17.5 5 21.5 5 23.5 9 21.5 12.5 19 16.5 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>Donate</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Scrollable Region -->
+    <div class="main-column">
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+    </div>
+
+    <!-- Bottom Chrome (Mobile Tabs + Persistent Mini Player) -->
+    <div id="bottom-chrome" class="bottom-chrome">
+      <div id="mini-player-slot"></div>
+      <nav id="mobile-tab-bar" class="mobile-tab-bar" aria-label="Primary navigation"></nav>
+    </div>
+  </div>
+
+  <!-- Overlays / Modals -->
+  <div id="search-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Search"></div>
+  <div id="player-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Audio Player"></div>
+  <div id="modal-overlay" class="overlay hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Single Shared Audio Element -->
+  <audio id="audio-element" preload="metadata"></audio>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
