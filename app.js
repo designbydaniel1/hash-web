@@ -739,7 +739,7 @@ function renderSavedScreen() {
         </div>
       </div>
       ${historyEps.length > 0 || inProgressEps.length > 0 ? `
-        <button class="btn btn-secondary btn-sm" data-action="clear-history">Clear History</button>
+        <button class="btn btn-secondary btn-sm" data-action="clear-history">Clear</button>
       ` : ''}
     </div>
 
