@@ -618,6 +618,22 @@ function renderMoreScreen() {
     </section>
 
     <section class="section">
+      <div class="section-header"><h2 class="section-title">Get the App</h2></div>
+      <div class="card">
+        <a class="menu-row" href="${LINKS.androidApp}" target="_blank" rel="noopener noreferrer">
+          <span class="menu-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M3.6 2.3a1.2 1.2 0 0 0-.6 1.04v17.32a1.2 1.2 0 0 0 .6 1.04l.1.06 9.7-9.7v-.22L3.7 2.24l-.1.06Zm12.93 13.07-3.13-3.13v-.22l3.13-3.13.07.04 3.71 2.11c1.06.6 1.06 1.59 0 2.19l-3.71 2.1-.07.04Zm-.07-.04-3.13-3.13L3.7 21.76c.36.38.95.43 1.62.05l11.14-6.48Zm0-6.66L5.32 2.19c-.67-.38-1.26-.33-1.62.05l9.63 9.56 3.13-3.13Z" fill="currentColor"/></svg></span>
+          <span class="menu-label"><div class="menu-title">Android App</div><div class="menu-sub">Download on Google Play</div></span>
+          ${ICONS.external}
+        </a>
+        <a class="menu-row" href="${LINKS.iosApp}" target="_blank" rel="noopener noreferrer">
+          <span class="menu-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M16.36 12.64c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.45-1.59-2.98-1.61-1.27-.13-2.48.75-3.12.75-.64 0-1.63-.73-2.68-.71-1.38.02-2.65.8-3.36 2.04-1.43 2.48-.37 6.16 1.03 8.17.68.98 1.5 2.09 2.57 2.05 1.03-.04 1.42-.67 2.67-.67 1.25 0 1.6.67 2.68.65 1.11-.02 1.81-1 2.49-1.99.78-1.15 1.1-2.26 1.12-2.32-.02-.01-2.16-.83-2.18-3.26ZM14.31 6.58c.57-.69.95-1.65.85-2.61-.82.03-1.82.55-2.41 1.24-.53.61-.99 1.59-.86 2.53.91.07 1.85-.46 2.42-1.16Z" fill="currentColor"/></svg></span>
+          <span class="menu-label"><div class="menu-title">iOS App</div><div class="menu-sub">Download on the App Store</div></span>
+          ${ICONS.external}
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="section-header"><h2 class="section-title">Connect</h2></div>
       <div class="card">
         <a class="menu-row" href="${LINKS.dafWhatsapp}" target="_blank" rel="noopener noreferrer">

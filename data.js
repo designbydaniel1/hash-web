@@ -37,6 +37,8 @@ export const LINKS = {
   feedbackEmail: 'hashevaynutech@gmail.com',
   feedbackMailto: 'mailto:hashevaynutech@gmail.com?subject=Hashevaynu%20web%20app%20feedback',
   designerUrl: 'https://designbydaniel.com',
+  androidApp: 'https://play.google.com/store/apps/details?id=org.hashevaynu.app',
+  iosApp: 'https://apps.apple.com/us/app/hashevaynu/id6842759388',
 };
 
 const CDN = 'https://images.squarespace-cdn.com/content/v1/5d6b53a89e0b8f0001645836/';
