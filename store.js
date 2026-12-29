@@ -38,6 +38,8 @@ export class AppStore {
     this.announcements = [];
     this.videos = [];
     this.videosByTitleKey = new Map();
+    this.descriptionsById = new Map();
+    this.descriptionsByTitle = new Map();
     this.episodesById = new Map();
     this.seriesById = new Map();
     this.topicIndex = new Map();
@@ -95,9 +97,10 @@ export class AppStore {
 
     // Load bundled data first so the app is usable immediately
     try {
-      const [localPl, localVid] = await Promise.all([
+      const [localPl, localVid, localDesc] = await Promise.all([
         fetch(DATA_URLS.playlistsLocal).then((r) => (r.ok ? r.json() : null)),
         fetch(DATA_URLS.videosLocal).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(DATA_URLS.descriptionsLocal).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       if (localPl && Array.isArray(localPl.playlists)) {
         this.applyPlaylistsPayload(localPl, 'bundled');
@@ -105,6 +108,16 @@ export class AppStore {
       if (localVid && Array.isArray(localVid.videos)) {
         this.videos = localVid.videos;
         this.indexVideos();
+      }
+      if (localDesc && typeof localDesc === 'object') {
+        for (const [id, entry] of Object.entries(localDesc)) {
+          if (entry?.description) {
+            this.descriptionsById.set(String(id), entry.description);
+            if (entry.title) {
+              this.descriptionsByTitle.set(entry.title.toLowerCase().replace(/[^a-z0-9]/g, ''), entry.description);
+            }
+          }
+        }
       }
     } catch (e) {
       console.warn('Could not load bundled playlists.json:', e);
@@ -192,6 +205,15 @@ export class AppStore {
     }
     const norm = String(ep.title || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
     if (this.videosByTitleKey.has(norm)) return this.videosByTitleKey.get(norm);
+    return null;
+  }
+
+  getDescription(ep) {
+    if (!ep) return null;
+    if (ep.description && String(ep.description).trim()) return String(ep.description).trim();
+    if (this.descriptionsById.has(String(ep.id))) return this.descriptionsById.get(String(ep.id));
+    const norm = String(ep.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (this.descriptionsByTitle.has(norm)) return this.descriptionsByTitle.get(norm);
     return null;
   }
 

@@ -7,6 +7,7 @@ export const DATA_URLS = {
   playlistsLocal: 'data/playlists.json',
   announcementsLive: 'https://raw.githubusercontent.com/designbydaniel1/hashevaynu-data/main/announcement.json',
   videosLocal: 'data/videos.json',
+  descriptionsLocal: 'data/descriptions.json',
   feedRss: 'https://feeds.soundcloud.com/users/soundcloud:users:749441560/sounds.rss',
 };
 
@@ -334,4 +335,19 @@ export function badgeForSeries(series) {
     .filter(Boolean);
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
   return (words[0] || 'HS').slice(0, 2).toUpperCase();
+}
+
+export function splitDescriptionRows(raw) {
+  if (!raw) return [];
+  const out = [];
+  for (const line of String(raw).split(/\r\n|\n|\r/)) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const parts = trimmed.split(/(?<=\S)\s+(?=\d{1,2}\)\s)/);
+    for (const part of parts) {
+      const p = part.trim();
+      if (p) out.push(p);
+    }
+  }
+  return out;
 }

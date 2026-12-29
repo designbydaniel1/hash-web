@@ -17,6 +17,7 @@ import {
   isSecureHttps,
   escapeHtml,
   badgeForSeries,
+  splitDescriptionRows,
 } from './data.js';
 import { AppStore, AudioPlayer } from './store.js';
 
@@ -333,6 +334,7 @@ function renderEpisodeRow(ep, queueIds = null) {
   const art = ep.artwork || ep.seriesArtwork;
   const bg = ep.seriesColor || '#0062E4';
   const hasDaf = Boolean(parseDafRef(ep.title));
+  const desc = store.getDescription(ep);
   const queueAttr = queueIds ? `data-queue="${escapeHtml(queueIds)}"` : '';
 
   return `<div class="episode-row ${isCurrent ? 'playing' : ''}" data-action="play-ep" data-id="${escapeHtml(ep.id)}" ${queueAttr}>
@@ -349,6 +351,7 @@ function renderEpisodeRow(ep, queueIds = null) {
         ${done ? `<span class="ep-badge done">${ICONS.check} Done</span>` : ''}
         ${hasDaf ? `<span class="ep-badge">Daf</span>` : ''}
       </div>
+      ${desc ? `<div class="ep-desc-preview">${escapeHtml(desc)}</div>` : ''}
       ${progress > 0 && progress < 1 ? `
         <div class="ep-progress"><div class="ep-progress-fill" style="width:${Math.round(progress * 100)}%"></div></div>
       ` : ''}
@@ -1230,12 +1233,16 @@ function renderPlayerOverlay() {
   const sleepLabel = player.getSleepRemainingLabel();
   const shasName = dafRef ? SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] : null;
   const hasDafPane = Boolean(dafRef);
-  const hasStudyPane = Boolean(dafRef || video);
+  const epDesc = store.getDescription(ep);
+  const descRows = epDesc ? splitDescriptionRows(epDesc) : [];
+  const hasDescPane = !hasDafPane && !video && descRows.length > 0;
+  const hasStudyPane = Boolean(dafRef || video || hasDescPane);
   const showVideoInLeft = Boolean(video && ui.mediaMode === 'video');
   const isFullscreen = Boolean(hasDafPane && ui.studioFullscreen);
 
   if (!video && ui.mediaMode === 'video') ui.mediaMode = 'audio';
   if (ui.playerTab === 'daf' && !dafRef) ui.playerTab = 'controls';
+  if (ui.playerTab === 'desc' && !hasDescPane) ui.playerTab = 'controls';
   if (ui.playerTab === 'video' && !video) ui.playerTab = 'controls';
 
   // Build Up Next items from queue
@@ -1322,10 +1329,18 @@ function renderPlayerOverlay() {
         <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
     `;
+  } else if (hasDescPane) {
+    studyHtml = `
+      <div class="ep-desc-sheet">
+        <div class="studio-upnext-label" style="margin-bottom:12px;">In this shiur</div>
+        ${descRows.map((row) => `<div class="ep-desc-row">${escapeHtml(row)}</div>`).join('')}
+      </div>
+    `;
   }
 
   const isMobileVideoTab = Boolean(video && ui.playerTab === 'video');
-  const leftClasses = (hasStudyPane && ui.playerTab === 'daf')
+  const isMobileDescTab = Boolean(hasDescPane && ui.playerTab === 'desc');
+  const leftClasses = (hasStudyPane && (ui.playerTab === 'daf' || isMobileDescTab))
     ? 'studio-left studio-left-hidden-mobile'
     : 'studio-left';
   const rightClasses = (hasStudyPane && (ui.playerTab === 'controls' || isMobileVideoTab))
@@ -1403,6 +1418,7 @@ function renderPlayerOverlay() {
             <div class="segmented mobile-studio-tabs" style="margin:0;">
               <button class="seg-btn ${ui.playerTab === 'controls' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Audio</button>
               ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf</button>` : ''}
+              ${hasDescPane ? `<button class="seg-btn ${ui.playerTab === 'desc' ? 'active' : ''}" data-action="player-tab" data-ptab="desc">Topics</button>` : ''}
               ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
             </div>
           ` : ''}
