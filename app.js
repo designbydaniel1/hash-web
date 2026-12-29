@@ -1327,8 +1327,8 @@ function renderPlayerOverlay() {
       <div class="daf-toolbar">
         <div class="daf-toolbar-group">
           <div class="segmented" style="margin:0;">
-            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Print</button>` : ''}
             <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Text</button>
+            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Print</button>` : ''}
           </div>
           ${amudPages.map((pg, idx) => `
             <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">${pg.label}</button>
@@ -2108,10 +2108,38 @@ store.subscribe((evt) => {
   }
 });
 
+const _prefetchedDafKeys = new Set();
+
+function prefetchDafAssets(ep) {
+  if (!ep) return;
+  const ref = parseDafRef(ep.title);
+  if (!ref) return;
+  const key = `${ref.sefariaName}:${ref.dapim.join(',')}`;
+  if (_prefetchedDafKeys.has(key)) return;
+  _prefetchedDafKeys.add(key);
+
+  // Warm Sefaria text cache
+  store.fetchDafText(ref.sefariaName, ref.dapim).catch(() => {});
+
+  // Warm shas.org printed PDF cache in the background
+  const shasName = SHAS_ORG_BY_SEFARIA[ref.sefariaName];
+  if (shasName) {
+    for (const d of ref.dapim) {
+      for (const amud of ['a', 'b']) {
+        const url = `https://www.shas.org/daf-pdf/api/?masechta=${shasName}&daf=${d}&amud=${amud}`;
+        fetch(url, { mode: 'cors', cache: 'force-cache' }).catch(() => {});
+      }
+    }
+  }
+}
+
 player.subscribe((evt) => {
   if (evt === 'time') {
     updateLiveTimeElements();
     return;
+  }
+  if (evt === 'state' && player.current) {
+    prefetchDafAssets(player.current);
   }
   renderMiniPlayer();
   if (ui.playerOpen) renderPlayerOverlay();
