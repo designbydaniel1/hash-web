@@ -797,32 +797,60 @@ function renderSettingsScreen() {
 function renderDonateScreen() {
   return `
     <button class="back-btn" data-action="back">${ICONS.back} Back</button>
-    <div class="hero-card blue" style="margin-bottom:20px;">
+    <div class="page-header">
       <div>
-        <div class="hero-eyebrow">Support Torah Learning</div>
-        <h1 class="hero-title">Support Hashevaynu</h1>
-        <p class="hero-meta">All shiurim are shared freely. Your generosity keeps Daf Yomi, Halacha, and kiruv programs thriving.</p>
-      </div>
-      <div class="hero-actions">
-        <a class="btn btn-white" href="${LINKS.donate}" target="_blank" rel="noopener noreferrer">Donate Online ${ICONS.external}</a>
-        <a class="btn btn-white-outline" href="${LINKS.paypal}" target="_blank" rel="noopener noreferrer">PayPal ${ICONS.external}</a>
+        <h1 class="page-title">Donate</h1>
+        <p class="page-subtitle">Support Torah learning at Yeshivas Hashevaynu</p>
       </div>
     </div>
 
-    <div class="card">
-      <div class="kv-row">
-        <div><strong>Zelle</strong><div class="menu-sub">${escapeHtml(LINKS.zelleEmail)}</div></div>
-        <button class="btn btn-secondary btn-sm" data-action="copy-text" data-text="${escapeHtml(LINKS.zelleEmail)}">Copy</button>
+    <div class="hero-grid two-col" style="margin-bottom:20px;">
+      <div class="hero-card blue">
+        <div>
+          <div class="hero-eyebrow">Free &amp; Immediate</div>
+          <h2 class="hero-title">Donate with Zelle</h2>
+          <p class="hero-meta" style="line-height:1.55;">It’s free and immediate. Please use <strong>hashevaynu4u@gmail.com</strong> as the email address to send us your donations.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-white" href="https://www.chase.com/personal/quickpay" target="_blank" rel="noopener noreferrer">Donate with Zelle ${ICONS.external}</a>
+          <button class="btn btn-white-outline" data-action="copy-text" data-text="${escapeHtml(LINKS.zelleEmail)}">Copy Email</button>
+        </div>
       </div>
-      <a class="menu-row" href="${LINKS.dedications}" target="_blank" rel="noopener noreferrer">
-        <span class="menu-label"><div class="menu-title">Sponsor a Shiur or Dedication</div><div class="menu-sub">hashevaynu.org/dedications</div></span>
-        ${ICONS.external}
-      </a>
-      <a class="menu-row" href="${LINKS.phoneUri}">
-        <span class="menu-label"><div class="menu-title">Office Phone</div><div class="menu-sub">${escapeHtml(LINKS.phoneDisplay)}</div></span>
-        ${ICONS.chevronRight}
-      </a>
+
+      <div class="hero-card surface">
+        <div>
+          <div class="hero-eyebrow">Credit Card</div>
+          <h2 class="hero-title">Donate using credit card via PayPal</h2>
+          <p class="hero-meta" style="line-height:1.55;">PayPal will charge Hashevaynu 2.2% + $0.30 per transaction, and it might take some time to receive your donation. You'll be redirected to the PayPal website to make your donation.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="${LINKS.paypal}" target="_blank" rel="noopener noreferrer">Donate with PayPal ${ICONS.external}</a>
+        </div>
+      </div>
     </div>
+
+    <section class="section">
+      <div class="section-header"><h2 class="section-title">Questions?</h2></div>
+      <div class="card">
+        <div class="kv-row" style="align-items:flex-start; flex-direction:column; gap:8px;">
+          <p style="margin:0; font-size:15px; line-height:1.55;">Call Rabbi Zak at <a href="tel:6465917025"><strong>646.591.7025</strong></a> or email <a href="mailto:hashevaynu4u@gmail.com"><strong>hashevaynu4u@gmail.com</strong></a> for questions.</p>
+        </div>
+        <a class="menu-row" href="${LINKS.dedications}" target="_blank" rel="noopener noreferrer">
+          <span class="menu-label"><div class="menu-title">Sponsor a Shiur or Dedication</div><div class="menu-sub">hashevaynu.org/dedications</div></span>
+          ${ICONS.external}
+        </a>
+        <a class="menu-row" href="${LINKS.donate}" target="_blank" rel="noopener noreferrer">
+          <span class="menu-label"><div class="menu-title">hashevaynu.org/donate</div><div class="menu-sub">Open the original donate page</div></span>
+          ${ICONS.external}
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="card" style="padding:18px 20px;">
+        <p style="margin:0; font-size:14px; line-height:1.6; color:var(--text-secondary);">Your donation makes you a partner in the important work we do. We are a 501(c)3 Non-for-Profit Organization. All contributions are 100% tax-deductible (Tax ID <strong>113295965</strong>). Thank you in advance for your continued support.</p>
+      </div>
+    </section>
   `;
 }
 
