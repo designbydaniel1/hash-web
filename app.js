@@ -473,6 +473,42 @@ function renderMasechtaMapScreen(seriesId) {
   `;
 }
 
+function renderSpeakersAndTopicsHtml() {
+  const rankedTopics = TOPICS
+    .map((t) => ({ ...t, count: (store.topicIndex.get(t.id) || []).length }))
+    .filter((t) => t.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  return `
+    <section class="section">
+      <div class="section-header"><h2 class="section-title">Speakers</h2></div>
+      <div class="speaker-grid">
+        ${SPEAKERS.map((s) => `
+          <button class="speaker-card" data-action="open-speaker" data-id="${escapeHtml(s.id)}">
+            <img src="${escapeHtml(s.photoUrl)}" alt="${escapeHtml(s.name)}" class="speaker-avatar" loading="lazy" />
+            <div>
+              <div style="font-size:15px; font-weight:700;">${escapeHtml(s.name)}</div>
+              <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${escapeHtml(s.role)}</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header"><h2 class="section-title">Browse by Topic</h2></div>
+      <div class="topic-grid">
+        ${rankedTopics.map((t) => `
+          <button class="topic-chip" data-action="open-topic" data-id="${escapeHtml(t.id)}">
+            <span>${escapeHtml(t.name)}</span>
+            <span class="topic-count">${t.count}</span>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
 function renderSeriesListScreen() {
   const categories = (store.categories || []).filter((c) => {
     if (c.id === 'more') return false;
@@ -507,6 +543,8 @@ function renderSeriesListScreen() {
     <div class="series-grid">
       ${filtered.map(renderPlaylistTile).join('')}
     </div>
+
+    ${renderSpeakersAndTopicsHtml()}
   `;
 }
 
