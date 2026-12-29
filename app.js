@@ -1433,12 +1433,21 @@ function renderSearchResultsHtml(rawQuery) {
       <div style="margin-bottom:18px;">
         <div class="hero-eyebrow" style="margin-bottom:8px; color:var(--text-secondary);">Series (${matchedSeries.length})</div>
         <div class="card">
-          ${matchedSeries.map((s) => `
+          ${matchedSeries.map((s) => {
+            const sArt = s.artwork || s.tracks?.[0]?.artwork;
+            const sBg = escapeHtml(s.color || '#0062E4');
+            const sBadge = escapeHtml(badgeForSeries(s));
+            return `
             <button class="menu-row" data-action="open-series-from-search" data-id="${escapeHtml(s.id)}">
+              <span class="ep-art" style="background:linear-gradient(135deg, ${sBg}, #101828)">
+                ${sArt && isSecureHttps(sArt)
+                  ? `<img src="${escapeHtml(sArt)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${sBadge}'}))" />`
+                  : sBadge}
+              </span>
               <span class="menu-label"><div class="menu-title">${escapeHtml(s.short || s.title)}</div><div class="menu-sub">${s.tracks?.length || 0} shiurim</div></span>
               ${ICONS.chevronRight}
             </button>
-          `).join('')}
+          `; }).join('')}
         </div>
       </div>
     ` : ''}
