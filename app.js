@@ -831,24 +831,6 @@ function renderSettingsScreen() {
         </div>
       </div>
     </section>
-
-    <section class="section">
-      <div class="section-header"><h2 class="section-title">Catalog</h2></div>
-      <div class="card">
-        <div class="kv-row">
-          <span>Data Source</span>
-          <span style="color:var(--text-secondary); font-weight:600;">${store.dataSource === 'live' ? 'Live (GitHub)' : 'Bundled Snapshot'}</span>
-        </div>
-        <div class="kv-row">
-          <span>Total Playlists / Shiurim</span>
-          <span style="font-weight:600;">${store.playlists.length} / ${store.episodesById.size.toLocaleString()}</span>
-        </div>
-        <div class="kv-row">
-          <span>Refresh Live Feed</span>
-          <button class="btn btn-secondary btn-sm" data-action="refresh-live">${ICONS.refresh} Sync Now</button>
-        </div>
-      </div>
-    </section>
   `;
 }
 
