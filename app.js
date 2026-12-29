@@ -1661,7 +1661,7 @@ function renderMobileAppBanner() {
     ? 'Free on the App Store'
     : platform === 'android'
       ? 'Free on Google Play'
-      : 'Free for mobile';
+      : 'Free';
 
   const actionsHtml = platform === 'ios'
     ? `<a class="app-banner-btn" href="${LINKS.iosApp}" target="_blank" rel="noopener noreferrer">Get</a>`
