@@ -1027,7 +1027,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   gap: 12px;
   padding: 12px 4px;
   border-bottom: 1px solid var(--divider);
-  border-radius: 10px;
+  border-radius: 0;
   transition: background 0.12s ease;
   cursor: pointer;
 }
