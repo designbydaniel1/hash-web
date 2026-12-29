@@ -1327,10 +1327,6 @@ function renderPlayerOverlay() {
       <div class="video-frame-wrap">
         <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
-      <div>
-        <h2 class="player-title" style="font-size:17px;">${escapeHtml(ep.title)}</h2>
-        <p class="player-series" data-action="open-series-from-player" data-id="${escapeHtml(ep.seriesId)}">${escapeHtml(ep.seriesTitle || 'Hashevaynu')}</p>
-      </div>
     `
     : `
       <div class="player-hero ${hasStudyPane ? '' : 'horizontal'}" style="padding-bottom:6px;">
