@@ -1328,7 +1328,7 @@ function renderPlayerOverlay() {
         <div class="daf-toolbar-group">
           <div class="segmented" style="margin:0;">
             <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Text</button>
-            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Print</button>` : ''}
+            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed"><span class="home-title-desktop">Tzuras HaDaf</span><span class="home-title-mobile">Printed</span></button>` : ''}
           </div>
           ${amudPages.map((pg, idx) => `
             <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">${pg.label}</button>
