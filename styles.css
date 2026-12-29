@@ -2541,22 +2541,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 
 @media (min-width: 880px) {
-  .mobile-only-block {
-  display: block;
-}
-
-@media (min-width: 880px) {
-  .mobile-only-block {
-    display: none;
-  }
-}
-
-.studio-left-hidden-mobile {
+  .studio-left-hidden-mobile {
     display: flex;
   }
 }
 
-/* Compact inline audio control strip on mobile when reading Daf / Video */
+/* Compact inline audio control strip on mobile when reading Daf */
 .studio-mobile-transport {
   display: flex;
   align-items: center;
@@ -2569,7 +2559,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
 @media (min-width: 880px) {
   .studio-mobile-transport {
-    display: none;
+    display: none !important;
   }
 }
 

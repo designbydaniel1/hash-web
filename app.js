@@ -1465,7 +1465,7 @@ function renderPlayerOverlay() {
         ${hasStudyPane ? `<div class="${rightClasses}">${studyHtml}</div>` : ''}
       </div>
 
-      ${(hasStudyPane && ui.playerTab === 'daf') ? inlineTransportBar : ''}
+      ${(hasStudyPane && ui.playerTab === 'daf' && !effectiveShowVideoInLeft) ? inlineTransportBar : ''}
     </div>
   `;
   playerOverlay.classList.remove('hidden');
