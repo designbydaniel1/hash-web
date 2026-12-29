@@ -826,9 +826,14 @@ function renderMoreScreen() {
           <span class="menu-label"><div class="menu-title">Support Hashevaynu</div><div class="menu-sub">Donate, sponsor a shiur, Zelle &amp; PayPal</div></span>
           ${ICONS.chevronRight}
         </button>
+        <a class="menu-row" href="${LINKS.feedbackMailto}">
+          <span class="menu-icon"><svg viewBox="0 0 24 24" class="icon"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <span class="menu-label"><div class="menu-title">Send us feedback</div><div class="menu-sub">${escapeHtml(LINKS.feedbackEmail)}</div></span>
+          ${ICONS.chevronRight}
+        </a>
         <button class="menu-row" data-action="open-route" data-route="disclosures">
           <span class="menu-icon">${ICONS.info}</span>
-          <span class="menu-label"><div class="menu-title">About &amp; Disclosures</div><div class="menu-sub">Contact, data sources &amp; links</div></span>
+          <span class="menu-label"><div class="menu-title">Disclosures</div><div class="menu-sub">Contact, data sources &amp; links</div></span>
           ${ICONS.chevronRight}
         </button>
       </div>
@@ -871,6 +876,10 @@ function renderMoreScreen() {
         </a>
       </div>
     </section>
+
+    <div style="text-align:center; padding:24px 0 8px; font-size:13px; color:var(--text-secondary);">
+      <a href="${LINKS.designerUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); font-weight:600; text-decoration:none;">App design by Daniel</a>
+    </div>
   `;
 }
 
