@@ -474,8 +474,11 @@ function renderMasechtaMapScreen(seriesId) {
 }
 
 function renderSeriesListScreen() {
-  const categories = store.categories || [];
-  const activeCat = ui.seriesFilter;
+  const categories = (store.categories || []).filter((c) => {
+    if (c.id === 'more') return false;
+    return store.playlists.some((p) => p.category === c.id);
+  });
+  const activeCat = ui.seriesFilter === 'more' ? 'all' : ui.seriesFilter;
   const filtered = activeCat === 'all'
     ? store.playlists
     : store.playlists.filter((p) => p.category === activeCat);
