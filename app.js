@@ -1019,10 +1019,19 @@ function renderMiniPlayer() {
           </div>
         </div>
 
-        <!-- Desktop Right: Daf Text · Printed Text · Video · Audio Control · Expand -->
+        <!-- Desktop Right: Daf shortcuts (or Speed + Save for non-Daf) · Video · Audio Control · Expand -->
         <div class="mini-right">
-          ${dafRef ? `<button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="text" title="Open Gemara Text">Daf Text</button>` : ''}
-          ${dafRef && SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] ? `<button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="printed" title="Open Printed Daf PDF">Printed Text</button>` : ''}
+          ${dafRef
+            ? `
+              <button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="text" title="Open Gemara Text">Daf Text</button>
+              ${SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] ? `<button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="printed" title="Open Printed Daf PDF">Printed Text</button>` : ''}
+            `
+            : `
+              <button class="mini-chip" data-action="cycle-speed" title="Playback speed">${player.speed}×</button>
+              <button class="icon-btn ghost" data-action="toggle-save" data-id="${escapeHtml(ep.id)}" title="${saved ? 'Saved' : 'Save shiur'}" aria-label="Save shiur" style="width:34px; height:34px; color:${saved ? 'var(--blue-text)' : 'var(--text-secondary)'};">
+                ${saved ? ICONS.savedFilled : ICONS.saved}
+              </button>
+            `}
           ${video ? `<button class="mini-chip accent" data-action="open-player-video" title="Watch video">Video</button>` : ''}
           <div class="mini-vol" title="Volume">
             <input id="mini-volume" type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volume" />
