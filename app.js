@@ -104,11 +104,105 @@ function showToast(message) {
   setTimeout(() => el.remove(), 2600);
 }
 
+// ---------- Hash URL Router (Unique shareable URLs for GitHub Pages) ----------
+let _syncingUrl = false;
+let _initialHashApplied = false;
+
+function buildCurrentHash() {
+  if (ui.playerOpen && player.current) {
+    return `#/track/${encodeURIComponent(player.current.id)}`;
+  }
+  if (ui.route) {
+    switch (ui.route.name) {
+      case 'series': return `#/series/${encodeURIComponent(ui.route.id)}`;
+      case 'masechta-map': return `#/series/${encodeURIComponent(ui.route.id)}/map`;
+      case 'speaker': return `#/speaker/${encodeURIComponent(ui.route.id)}`;
+      case 'topic': return `#/topic/${encodeURIComponent(ui.route.id)}`;
+      case 'settings': return '#/settings';
+      case 'donate': return '#/donate';
+      case 'disclosures': return '#/disclosures';
+    }
+  }
+  if (ui.tab && ui.tab !== 'shiurim') return `#/${ui.tab}`;
+  return '#/';
+}
+
+function buildTrackUrl(epId) {
+  return `${window.location.origin}${window.location.pathname}#/track/${encodeURIComponent(epId)}`;
+}
+
+function syncUrl(replace = false) {
+  const next = buildCurrentHash();
+  if (window.location.hash === next) return;
+  _syncingUrl = true;
+  if (replace) {
+    history.replaceState(null, '', next);
+  } else {
+    window.location.hash = next;
+  }
+  setTimeout(() => { _syncingUrl = false; }, 0);
+}
+
+function applyHashRoute() {
+  const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+  if (!raw) {
+    ui.tab = 'shiurim';
+    ui.route = null;
+    ui.playerOpen = false;
+    renderAll();
+    return;
+  }
+  const parts = raw.split('/').map((p) => decodeURIComponent(p));
+  const [head, id, sub] = parts;
+
+  if (head === 'track' && id) {
+    const ep = store.episodesById.get(id);
+    if (ep) {
+      const series = store.seriesById.get(ep.seriesId);
+      if (series) {
+        ui.tab = 'series';
+        ui.route = { name: 'series', id: series.id };
+      }
+      if (player.current?.id !== ep.id) {
+        player.current = ep;
+        player.queue = series?.tracks || [];
+        player.currentTime = store.isFinished(ep.id) ? 0 : store.getPosition(ep.id);
+        player.duration = Number(ep.duration || 0);
+        player.audio.src = ep.audio;
+        player.audio.playbackRate = player.speed;
+      }
+      ui.playerOpen = true;
+      renderAll();
+      return;
+    }
+  }
+
+  ui.playerOpen = false;
+  if (head === 'series' && id) {
+    ui.tab = 'series';
+    ui.route = sub === 'map' ? { name: 'masechta-map', id } : { name: 'series', id };
+  } else if (head === 'speaker' && id) {
+    ui.tab = 'more';
+    ui.route = { name: 'speaker', id };
+  } else if (head === 'topic' && id) {
+    ui.tab = 'more';
+    ui.route = { name: 'topic', id };
+  } else if (['settings', 'donate', 'disclosures'].includes(head)) {
+    ui.tab = head === 'donate' ? 'donate' : 'more';
+    ui.route = head === 'donate' ? null : { name: head };
+  } else if (['shiurim', 'daf', 'series', 'saved', 'donate', 'more'].includes(head)) {
+    ui.tab = head;
+    ui.route = null;
+  }
+  renderAll();
+}
+
 function navigateTab(tab) {
   ui.tab = tab;
   ui.route = null;
   ui.history = [];
   renderAll();
+  syncUrl();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -116,12 +210,14 @@ function pushRoute(route) {
   if (ui.route) ui.history.push(ui.route);
   ui.route = route;
   renderMain();
+  syncUrl();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function popRoute() {
   ui.route = ui.history.pop() || null;
   renderMain();
+  syncUrl();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -1640,6 +1736,7 @@ document.addEventListener('click', (e) => {
     case 'open-player':
       ui.playerOpen = true;
       renderPlayerOverlay();
+      syncUrl();
       break;
     case 'open-daf-text': {
       const ep = store.episodesById.get(target.dataset.id);
@@ -1648,6 +1745,7 @@ document.addEventListener('click', (e) => {
         ui.playerTab = 'daf';
         ui.playerOpen = true;
         renderPlayerOverlay();
+        syncUrl();
       }
       break;
     }
@@ -1655,6 +1753,7 @@ document.addEventListener('click', (e) => {
       ui.playerOpen = false;
       ui.studioFullscreen = false;
       renderPlayerOverlay();
+      syncUrl();
       break;
     case 'toggle-studio-fullscreen':
       ui.studioFullscreen = !ui.studioFullscreen;
@@ -1680,6 +1779,7 @@ document.addEventListener('click', (e) => {
       ui.playerOpen = true;
       if (player.isPlaying) player.togglePlay();
       renderPlayerOverlay();
+      syncUrl();
       break;
     case 'studio-view': {
       const v = target.dataset.view;
@@ -1718,6 +1818,7 @@ document.addEventListener('click', (e) => {
         ui.playerTab = 'daf';
         ui.playerOpen = true;
         renderPlayerOverlay();
+        syncUrl();
       }
       break;
     }
@@ -1762,7 +1863,7 @@ document.addEventListener('click', (e) => {
     case 'share-ep': {
       const ep = store.episodesById.get(target.dataset.id);
       if (ep) {
-        const url = ep.link && isSecureHttps(ep.link) ? ep.link : window.location.href;
+        const url = buildTrackUrl(ep.id);
         if (navigator.share) {
           navigator.share({ title: ep.title, url }).catch(() => {});
         } else {
@@ -1848,7 +1949,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (ui.searchOpen) { ui.searchOpen = false; renderSearchOverlay(); }
     else if (ui.studioFullscreen) { ui.studioFullscreen = false; renderPlayerOverlay(); }
-    else if (ui.playerOpen) { ui.playerOpen = false; renderPlayerOverlay(); }
+    else if (ui.playerOpen) { ui.playerOpen = false; renderPlayerOverlay(); syncUrl(); }
     else if (!modalOverlay.classList.contains('hidden')) { modalOverlay.classList.add('hidden'); }
     return;
   }
@@ -1871,9 +1972,21 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+window.addEventListener('hashchange', () => {
+  if (_syncingUrl) return;
+  applyHashRoute();
+});
+
 // ---------- Reactive Subscriptions ----------
 store.subscribe((evt) => {
   if (evt === 'data' || evt === 'library' || evt === 'announcements') {
+    if (evt === 'data' && !_initialHashApplied && store.playlists.length > 0) {
+      _initialHashApplied = true;
+      if (window.location.hash && window.location.hash !== '#/') {
+        applyHashRoute();
+        return;
+      }
+    }
     renderMain();
     renderMiniPlayer();
     if (ui.playerOpen) renderPlayerOverlay();
