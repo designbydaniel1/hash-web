@@ -1193,10 +1193,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   stroke: #FFFFFF;
 }
 
-@media (max-width: 899px) {
-  .episode-row .ep-progress {
-    display: none;
-  }
+.episode-row .ep-progress {
+  display: none;
 }
 
 /* ==========================================================================
