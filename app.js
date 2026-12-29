@@ -813,8 +813,7 @@ function renderDonateScreen(showBack = true) {
           <p class="hero-meta" style="line-height:1.55;">It’s free and immediate. Please use <strong>hashevaynu4u@gmail.com</strong> as the email address to send us your donations.</p>
         </div>
         <div class="hero-actions">
-          <a class="btn btn-white" href="https://www.chase.com/personal/quickpay" target="_blank" rel="noopener noreferrer">Donate with Zelle ${ICONS.external}</a>
-          <button class="btn btn-white-outline" data-action="copy-text" data-text="${escapeHtml(LINKS.zelleEmail)}">Copy Email</button>
+          <button class="btn btn-white" data-action="copy-text" data-text="${escapeHtml(LINKS.zelleEmail)}">Copy Email</button>
         </div>
       </div>
 
