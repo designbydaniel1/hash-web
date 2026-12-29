@@ -813,13 +813,13 @@ function renderSettingsScreen() {
     <section class="section">
       <div class="section-header"><h2 class="section-title">Playback</h2></div>
       <div class="card">
-        <div class="kv-row">
+        <div class="kv-row" style="flex-wrap:wrap;">
           <span>Default Speed</span>
-          <select id="pref-speed" class="pill-btn" aria-label="Default playback speed">
+          <div class="segmented" style="margin:0;">
             ${[0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => `
-              <option value="${r}" ${Number(player.speed) === r ? 'selected' : ''}>${r}×</option>
+              <button class="seg-btn ${Number(player.speed) === r ? 'active' : ''}" data-action="set-speed" data-speed="${r}">${r}×</button>
             `).join('')}
-          </select>
+          </div>
         </div>
         <div class="kv-row">
           <span>Autoplay Next Shiur</span>
@@ -1770,6 +1770,15 @@ document.addEventListener('click', (e) => {
       renderThemeButton();
       renderMain();
       break;
+    case 'set-speed': {
+      const rate = parseFloat(target.dataset.speed);
+      if (Number.isFinite(rate)) {
+        player.setSpeed(rate);
+        showToast(`Default speed set to ${rate}×`);
+        renderMain();
+      }
+      break;
+    }
     case 'toggle-pref': {
       const key = target.dataset.pref;
       store.setPref(key, !store.prefs[key]);
