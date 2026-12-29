@@ -1405,26 +1405,32 @@ function renderPlayerOverlay() {
           ${mediaToggleHtml}
           ${leftMediaHtml}
 
-          <div class="player-tools">
-            <button class="player-tool-btn" data-action="share-ep" data-id="${escapeHtml(ep.id)}">
-              <span class="player-tool-icon">${ICONS.share}</span>
-              <span>Share</span>
-            </button>
-            ${ep.audio && isSecureHttps(ep.audio) ? `
-              <a class="player-tool-btn" href="${escapeHtml(ep.audio)}" download target="_blank" rel="noopener noreferrer">
-                <span class="player-tool-icon">${ICONS.download}</span>
-                <span>Download</span>
-              </a>
-            ` : ''}
-            <button class="player-tool-btn ${saved ? 'active' : ''}" data-action="toggle-save" data-id="${escapeHtml(ep.id)}">
-              <span class="player-tool-icon">${saved ? ICONS.savedFilled : ICONS.saved}</span>
-              <span>${saved ? 'Saved' : 'Save'}</span>
-            </button>
-            <button class="player-tool-btn" data-action="cycle-speed">
-              <span class="player-tool-icon">${player.speed}×</span>
-              <span>Speed</span>
-            </button>
-          </div>
+          ${!effectiveShowVideoInLeft ? `
+            <div class="player-tools">
+              <button class="player-tool-btn" data-action="share-ep" data-id="${escapeHtml(ep.id)}">
+                <span class="player-tool-icon">${ICONS.share}</span>
+                <span>Share</span>
+              </button>
+              ${ep.audio && isSecureHttps(ep.audio) ? `
+                <a class="player-tool-btn" href="${escapeHtml(ep.audio)}" download target="_blank" rel="noopener noreferrer">
+                  <span class="player-tool-icon">${ICONS.download}</span>
+                  <span>Download</span>
+                </a>
+              ` : ''}
+              <button class="player-tool-btn ${saved ? 'active' : ''}" data-action="toggle-save" data-id="${escapeHtml(ep.id)}">
+                <span class="player-tool-icon">${saved ? ICONS.savedFilled : ICONS.saved}</span>
+                <span>${saved ? 'Saved' : 'Save'}</span>
+              </button>
+              <button class="player-tool-btn" data-action="cycle-speed">
+                <span class="player-tool-icon">${player.speed}×</span>
+                <span>Speed</span>
+              </button>
+            </div>
+          ` : (hasDafPane && isMobileVideoTab ? `
+            <div class="mobile-only-block" style="margin-top:8px;">
+              ${studyHtml}
+            </div>
+          ` : '')}
 
           ${upNext.length > 0 ? `
             <div class="studio-upnext">

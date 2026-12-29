@@ -2396,6 +2396,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   }
 }
 
+.mobile-only-block {
+  display: block;
+}
+
+@media (min-width: 880px) {
+  .mobile-only-block {
+    display: none;
+  }
+}
+
 .studio-left-hidden-mobile {
   display: none;
 }
@@ -2449,7 +2459,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 
 @media (min-width: 880px) {
-  .studio-left-hidden-mobile {
+  .mobile-only-block {
+  display: block;
+}
+
+@media (min-width: 880px) {
+  .mobile-only-block {
+    display: none;
+  }
+}
+
+.studio-left-hidden-mobile {
     display: flex;
   }
 }
