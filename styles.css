@@ -1315,9 +1315,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 
 .seg-btn.active {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-sm);
+  background: var(--blue);
+  color: #FFFFFF;
+  box-shadow: none;
 }
 
 /* ==========================================================================
