@@ -344,9 +344,8 @@ function renderEpisodeRow(ep, queueIds = null) {
     <div class="ep-info">
       <div class="ep-title">${escapeHtml(ep.title)}</div>
       <div class="ep-meta">
-        <span>${escapeHtml(ep.seriesTitle || '')}</span>
-        ${ep.date ? `<span>· ${escapeHtml(formatDate(ep.date))}</span>` : ''}
-        ${ep.duration ? `<span>· ${escapeHtml(formatDurationShort(ep.duration))}</span>` : ''}
+        ${ep.date ? `<span>${escapeHtml(formatDate(ep.date))}</span>` : ''}
+        ${ep.duration ? `<span>${ep.date ? '· ' : ''}${escapeHtml(formatDurationShort(ep.duration))}</span>` : ''}
         ${done ? `<span class="ep-badge done">${ICONS.check} Done</span>` : ''}
         ${hasDaf ? `<span class="ep-badge">Daf</span>` : ''}
       </div>
@@ -355,9 +354,6 @@ function renderEpisodeRow(ep, queueIds = null) {
       ` : ''}
     </div>
     <div class="ep-actions">
-      <button class="icon-btn ghost" data-action="toggle-save" data-id="${escapeHtml(ep.id)}" aria-label="${saved ? 'Remove bookmark' : 'Save shiur'}" title="${saved ? 'Saved' : 'Save'}">
-        <span style="color:${saved ? 'var(--blue-text)' : 'var(--text-secondary)'}">${saved ? ICONS.savedFilled : ICONS.saved}</span>
-      </button>
       <button class="play-circle-btn ${isCurrent ? 'active' : ''}" data-action="play-ep" data-id="${escapeHtml(ep.id)}" ${queueAttr} aria-label="${isPlaying ? 'Pause' : 'Play'}">
         ${isPlaying ? ICONS.pause : ICONS.play}
       </button>
