@@ -85,6 +85,7 @@ const ui = {
 
 // DOM references
 const mainContent = document.getElementById('main-content');
+const mobileAppBannerSlot = document.getElementById('mobile-app-banner-slot');
 const sidebarNav = document.getElementById('sidebar-nav');
 const mobileTabBar = document.getElementById('mobile-tab-bar');
 const miniPlayerSlot = document.getElementById('mini-player-slot');
@@ -1469,7 +1470,62 @@ function resolveQueue(queueSpec) {
   return null;
 }
 
+function detectMobilePlatform() {
+  const ua = navigator.userAgent || '';
+  if (/android/i.test(ua)) return 'android';
+  if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  return 'generic';
+}
+
+function renderMobileAppBanner() {
+  if (!mobileAppBannerSlot) return;
+  let dismissed = false;
+  try {
+    dismissed = localStorage.getItem('hash_app_banner_dismissed') === '1';
+  } catch {}
+  if (dismissed) {
+    mobileAppBannerSlot.innerHTML = '';
+    return;
+  }
+
+  const platform = detectMobilePlatform();
+  const title = platform === 'ios'
+    ? 'Hashevaynu for iOS'
+    : platform === 'android'
+      ? 'Hashevaynu for Android'
+      : 'Get the Hashevaynu App';
+  const sub = platform === 'ios'
+    ? 'Free on the App Store'
+    : platform === 'android'
+      ? 'Free on Google Play'
+      : 'Listen offline on iOS & Android';
+
+  const actionsHtml = platform === 'ios'
+    ? `<a class="app-banner-btn" href="${LINKS.iosApp}" target="_blank" rel="noopener noreferrer">Get</a>`
+    : platform === 'android'
+      ? `<a class="app-banner-btn" href="${LINKS.androidApp}" target="_blank" rel="noopener noreferrer">Get</a>`
+      : `
+        <a class="app-banner-btn" href="${LINKS.iosApp}" target="_blank" rel="noopener noreferrer">iOS</a>
+        <a class="app-banner-btn secondary" href="${LINKS.androidApp}" target="_blank" rel="noopener noreferrer">Android</a>
+      `;
+
+  mobileAppBannerSlot.innerHTML = `
+    <div class="app-banner" role="region" aria-label="Download Hashevaynu native app">
+      <button class="app-banner-close" data-action="dismiss-app-banner" aria-label="Dismiss banner">
+        ${ICONS.close}
+      </button>
+      <img src="assets/logo.png" alt="" class="app-banner-icon" />
+      <div class="app-banner-copy">
+        <div class="app-banner-title">${title}</div>
+        <div class="app-banner-sub">${sub}</div>
+      </div>
+      <div class="app-banner-actions">${actionsHtml}</div>
+    </div>
+  `;
+}
+
 function renderAll() {
+  renderMobileAppBanner();
   renderNav();
   renderMain();
   renderMiniPlayer();
@@ -1729,6 +1785,10 @@ document.addEventListener('click', (e) => {
       break;
     case 'open-announcement':
       openAnnouncementModal(target.dataset.id);
+      break;
+    case 'dismiss-app-banner':
+      try { localStorage.setItem('hash_app_banner_dismissed', '1'); } catch {}
+      renderMobileAppBanner();
       break;
     case 'dismiss-announcement':
       store.dismissAnnouncement(target.dataset.id);
