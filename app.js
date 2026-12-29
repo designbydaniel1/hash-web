@@ -112,6 +112,9 @@ let _syncingUrl = false;
 let _initialHashApplied = false;
 
 function buildCurrentHash() {
+  if (ui.searchOpen) {
+    return '#/search';
+  }
   if (ui.playerOpen && player.current) {
     return `#/track/${encodeURIComponent(player.current.id)}`;
   }
@@ -152,11 +155,19 @@ function applyHashRoute() {
     ui.tab = 'shiurim';
     ui.route = null;
     ui.playerOpen = false;
+    ui.searchOpen = false;
     renderAll();
     return;
   }
   const parts = raw.split('/').map((p) => decodeURIComponent(p));
   const [head, id, sub] = parts;
+
+  if (head === 'search') {
+    ui.searchOpen = true;
+    renderSearchOverlay();
+    return;
+  }
+  ui.searchOpen = false;
 
   if (head === 'track' && id) {
     const ep = store.episodesById.get(id);
@@ -371,14 +382,13 @@ function renderHomeScreen() {
   return `
     <div class="page-header">
       <div class="page-header-left">
-        <img src="assets/logo.png" alt="Hashevaynu" class="mobile-brand-logo mobile-only" />
         <div>
-          <h1 class="page-title">Hashevaynu Shiurim</h1>
+          <h1 class="page-title"><span class="home-title-desktop">Hashevaynu Shiurim</span><span class="home-title-mobile">Hashevaynu</span></h1>
           <p class="page-subtitle">${store.episodesById.size.toLocaleString()} shiurim</p>
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" data-action="refresh-live" title="Refresh catalog" aria-label="Refresh">${ICONS.refresh}</button>
+        <button class="icon-btn desktop-only" data-action="refresh-live" title="Refresh catalog" aria-label="Refresh">${ICONS.refresh}</button>
         <button class="icon-btn mobile-only" data-action="open-search" aria-label="Search">${ICONS.search}</button>
       </div>
     </div>
@@ -1053,6 +1063,10 @@ function renderDisclosuresScreen() {
 
 // ---------- Main Render ----------
 function renderMain() {
+  if (store.loading && store.playlists.length === 0) {
+    mainContent.innerHTML = `<div class="empty-state" style="padding:72px 20px;"><div class="spinner"></div><p>Loading Hashevaynu shiurim…</p></div>`;
+    return;
+  }
   let html = '';
   if (ui.route) {
     switch (ui.route.name) {
@@ -1294,23 +1308,26 @@ function renderPlayerOverlay() {
     `;
   }
 
+  const isMobileVideoTab = Boolean(video && ui.playerTab === 'video');
   const leftClasses = (hasStudyPane && ui.playerTab === 'daf')
     ? 'studio-left studio-left-hidden-mobile'
     : 'studio-left';
-  const rightClasses = (hasStudyPane && ui.playerTab === 'controls')
+  const rightClasses = (hasStudyPane && (ui.playerTab === 'controls' || isMobileVideoTab))
     ? 'studio-right studio-right-hidden-mobile'
     : 'studio-right';
 
-  const mediaToggleHtml = (video && hasDafPane) ? `
-    <div style="display:flex; justify-content:center;">
+  const effectiveShowVideoInLeft = Boolean(video && hasDafPane && (showVideoInLeft || isMobileVideoTab));
+
+  const mediaToggleHtml = (video && hasDafPane && !isMobileVideoTab) ? `
+    <div class="desktop-only" style="justify-content:center;">
       <div class="segmented" style="margin:0;">
-        <button class="seg-btn ${!showVideoInLeft ? 'active' : ''}" data-action="media-mode" data-mode="audio">Audio</button>
-        <button class="seg-btn ${showVideoInLeft ? 'active' : ''}" data-action="media-mode" data-mode="video">Video</button>
+        <button class="seg-btn ${!effectiveShowVideoInLeft ? 'active' : ''}" data-action="media-mode" data-mode="audio">Audio</button>
+        <button class="seg-btn ${effectiveShowVideoInLeft ? 'active' : ''}" data-action="media-mode" data-mode="video">Video</button>
       </div>
     </div>
   ` : '';
 
-  const leftMediaHtml = (showVideoInLeft && hasDafPane)
+  const leftMediaHtml = (effectiveShowVideoInLeft && hasDafPane)
     ? `
       <div class="video-frame-wrap">
         <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
@@ -1367,19 +1384,20 @@ function renderPlayerOverlay() {
     <div class="overlay-sheet ${hasStudyPane ? 'studio' : 'wide'} ${isFullscreen ? 'fullscreen' : ''}">
       <div class="overlay-header">
         <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-          <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-secondary);">
+          <span class="studio-title-label" style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-secondary);">
             ${hasStudyPane ? 'Study Studio' : 'Now Playing'}
           </span>
           ${hasStudyPane ? `
             <div class="segmented mobile-studio-tabs" style="margin:0;">
-              <button class="seg-btn ${ui.playerTab !== 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Player</button>
-              ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf</button>` : ''}
+              <button class="seg-btn ${ui.playerTab === 'controls' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Audio</button>
+              ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Text</button>` : ''}
+              ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
             </div>
           ` : ''}
         </div>
         <div style="display:flex; align-items:center; gap:4px;">
           ${hasDafPane ? `
-            <button class="icon-btn ghost" data-action="toggle-studio-fullscreen" title="${isFullscreen ? 'Exit full screen' : 'Full screen'}" aria-label="${isFullscreen ? 'Exit full screen' : 'Full screen'}">
+            <button class="icon-btn ghost studio-fullscreen-btn" data-action="toggle-studio-fullscreen" title="${isFullscreen ? 'Exit full screen' : 'Full screen'}" aria-label="${isFullscreen ? 'Exit full screen' : 'Full screen'}">
               ${isFullscreen ? ICONS.collapse : ICONS.expand}
             </button>
           ` : ''}
@@ -1878,10 +1896,12 @@ document.addEventListener('click', (e) => {
     case 'open-search':
       ui.searchOpen = true;
       renderSearchOverlay();
+      syncUrl();
       break;
     case 'close-search':
       ui.searchOpen = false;
       renderSearchOverlay();
+      syncUrl();
       break;
     case 'search-chip':
       ui.searchQuery = target.dataset.q || '';
