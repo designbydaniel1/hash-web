@@ -1861,20 +1861,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 60px;
-  padding: 6px 8px;
+  min-width: 68px;
+  padding: 8px 10px;
   background: none;
   border: none;
   color: var(--text);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
-  border-radius: 10px;
-  transition: opacity 0.15s ease, color 0.15s ease;
+  border-radius: 12px;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
 .player-tool-btn:hover {
-  opacity: 0.78;
+  background: var(--secondary-surface);
+}
+
+.player-tool-btn:active {
+  transform: scale(0.95);
 }
 
 .player-tool-btn.active {
