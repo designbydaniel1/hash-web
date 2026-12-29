@@ -1728,8 +1728,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   align-items: center;
   justify-content: space-around;
   gap: 8px;
-  padding-top: 14px;
-  border-top: 1px solid var(--divider);
+  padding-top: 12px;
+  border-top: none;
 }
 
 .player-tool-btn {
@@ -2440,6 +2440,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
     width: 180px !important;
     height: 180px !important;
     font-size: 46px !important;
+  }
+
+  .studio-left .player-tools {
+    margin-top: auto;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
 
