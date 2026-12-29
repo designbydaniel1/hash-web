@@ -626,6 +626,40 @@ function renderSpeakersAndTopicsHtml() {
   `;
 }
 
+function isAssortedHalachosSeries(series) {
+  if (!series) return false;
+  return String(series.id) === '1521512398' ||
+    /assorted halachos/i.test(series.title || '') ||
+    /assorted halachos/i.test(series.short || '');
+}
+
+function renderAssortedHalachosCard(series) {
+  if (!series) return '';
+  const bg = escapeHtml(series.color || '#0F6B5C');
+  const art = series.artwork || series.tracks?.[0]?.artwork;
+  const badge = escapeHtml(badgeForSeries(series));
+  return `
+    <div class="hero-card" style="background:${bg}; color:#FFFFFF; margin-bottom:18px;">
+      <div class="hero-card-top">
+        <div class="hero-card-copy">
+          <div class="hero-eyebrow">Halacha Q&amp;A</div>
+          <h2 class="hero-title">${escapeHtml(series.short || series.title)}</h2>
+          <p class="hero-meta" style="opacity:0.92;">Practical halacha questions answered by Rabbi Avi Zakutinsky</p>
+        </div>
+        <div class="hero-thumb">
+          ${art && isSecureHttps(art)
+            ? `<img src="${escapeHtml(art)}" alt="${escapeHtml(series.short || series.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${badge}'}))" />`
+            : `<span>${badge}</span>`}
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-white" data-action="open-series" data-id="${escapeHtml(series.id)}">View</button>
+        <a class="btn btn-white-outline" href="${LINKS.assortedHalachosEmail}">Ask a Question</a>
+      </div>
+    </div>
+  `;
+}
+
 function renderSeriesListScreen() {
   const categories = (store.categories || []).filter((c) => {
     if (c.id === 'more') return false;
@@ -635,6 +669,7 @@ function renderSeriesListScreen() {
   const filtered = activeCat === 'all'
     ? store.playlists
     : store.playlists.filter((p) => p.category === activeCat);
+  const assortedSeries = store.playlists.find(isAssortedHalachosSeries);
 
   return `
     <div class="page-header">
@@ -648,6 +683,8 @@ function renderSeriesListScreen() {
         <button class="icon-btn mobile-only" data-action="open-search" aria-label="Search">${ICONS.search}</button>
       </div>
     </div>
+
+    ${(activeCat === 'all' || activeCat === 'halacha') && assortedSeries ? renderAssortedHalachosCard(assortedSeries) : ''}
 
     <div class="pill-row">
       <button class="pill-btn ${activeCat === 'all' ? 'active' : ''}" data-action="series-filter" data-cat="all">All (${store.playlists.length})</button>
@@ -671,6 +708,7 @@ function renderSeriesDetailScreen(seriesId) {
 
   const tracks = series.tracks || [];
   const isDaf = series.category === 'daf';
+  const isAssorted = isAssortedHalachosSeries(series);
 
   let dafMapHtml = '';
   if (isDaf) {
@@ -714,6 +752,7 @@ function renderSeriesDetailScreen(seriesId) {
           <p class="hero-meta">${tracks.length} shiurim</p>
           <div class="hero-actions" style="margin-top:12px;">
             ${tracks[0] ? `<button class="btn btn-primary btn-sm" data-action="play-ep" data-id="${escapeHtml(tracks[0].id)}" data-queue="series:${escapeHtml(series.id)}">${ICONS.play} Play Latest</button>` : ''}
+            ${isAssorted ? `<a class="btn btn-secondary btn-sm" href="${LINKS.assortedHalachosEmail}">Ask a Question</a>` : ''}
           </div>
         </div>
       </div>
@@ -724,6 +763,7 @@ function renderSeriesDetailScreen(seriesId) {
         <h1 class="page-title">${escapeHtml(series.short || series.title)}</h1>
         <p class="page-subtitle">${tracks.length} shiurim</p>
       </div>
+      ${isAssorted ? `<a class="btn btn-primary btn-sm" href="${LINKS.assortedHalachosEmail}">Ask</a>` : ''}
     </div>
 
     ${dafMapHtml}
