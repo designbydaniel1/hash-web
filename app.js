@@ -53,6 +53,7 @@ const TABS = [
   { id: 'daf', label: 'Daf Yomi', icon: ICONS.daf },
   { id: 'series', label: 'Series', icon: ICONS.series },
   { id: 'saved', label: 'Saved', icon: ICONS.saved },
+  { id: 'donate', label: 'Donate', icon: ICONS.heart, desktopOnly: true },
   { id: 'more', label: 'More', icon: ICONS.more },
 ];
 
@@ -140,7 +141,7 @@ function renderNav() {
     </button>
   `).join('');
 
-  mobileTabBar.innerHTML = TABS.map((t) => `
+  mobileTabBar.innerHTML = TABS.filter((t) => !t.desktopOnly).map((t) => `
     <button class="tab-btn ${ui.tab === t.id ? 'active' : ''}" data-action="tab" data-tab="${t.id}">
       <span class="icon-wrap">${t.icon}</span>
       <span>${t.label}</span>
@@ -794,9 +795,9 @@ function renderSettingsScreen() {
   `;
 }
 
-function renderDonateScreen() {
+function renderDonateScreen(showBack = true) {
   return `
-    <button class="back-btn" data-action="back">${ICONS.back} Back</button>
+    ${showBack ? `<button class="back-btn" data-action="back">${ICONS.back} Back</button>` : ''}
     <div class="page-header">
       <div>
         <h1 class="page-title">Donate</h1>
@@ -894,6 +895,7 @@ function renderMain() {
       case 'daf': html = renderDafScreen(); break;
       case 'series': html = renderSeriesListScreen(); break;
       case 'saved': html = renderSavedScreen(); break;
+      case 'donate': html = renderDonateScreen(false); break;
       case 'more': html = renderMoreScreen(); break;
       default: html = renderHomeScreen();
     }
