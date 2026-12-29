@@ -139,6 +139,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
 .app-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -239,6 +240,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
     padding: 20px 14px 20px;
     background: var(--surface);
     border-right: 1px solid var(--divider);
+    overflow-y: auto;
     z-index: 30;
   }
 
@@ -775,7 +777,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  padding-bottom: 6px;
+  padding: 4px 2px 8px;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
 }
@@ -1502,10 +1504,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   max-height: calc(93vh - 24px);
 }
 
+.overlay.top-aligned .overlay-sheet {
+  max-height: calc(93vh - 24px);
+  max-height: calc(93dvh - 24px);
+}
+
 .overlay-sheet {
   width: 100%;
   max-width: 680px;
   max-height: 92vh;
+  max-height: 92dvh;
   background: var(--surface);
   color: var(--text);
   border-radius: 24px;
@@ -1979,9 +1987,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
   .mini-inner {
     display: grid;
-    grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.4fr) minmax(220px, 1fr);
+    grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.3fr) minmax(180px, 1fr);
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     padding: 0 20px;
     max-width: none;
   }
@@ -2039,7 +2047,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   }
 
   .mini-vol {
-    display: flex;
+    display: none;
     align-items: center;
     gap: 6px;
     color: var(--text-secondary);
@@ -2050,6 +2058,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
     height: 4px;
     accent-color: var(--blue);
     cursor: pointer;
+  }
+}
+
+@media (min-width: 1080px) {
+  .mini-vol {
+    display: flex;
   }
 }
 
@@ -2069,6 +2083,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: var(--secondary-surface);
   color: var(--text);
   transition: background 0.15s ease, color 0.15s ease;
@@ -2094,6 +2110,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .overlay-sheet.studio {
   max-width: 1160px;
   height: 88vh;
+  height: 88dvh;
   max-height: 860px;
 }
 
@@ -2102,6 +2119,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   border-radius: 0;

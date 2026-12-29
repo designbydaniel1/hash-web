@@ -977,14 +977,6 @@ function renderMain() {
     }
   }
   mainContent.innerHTML = html;
-
-  const speedSel = document.getElementById('pref-speed');
-  if (speedSel) {
-    speedSel.addEventListener('change', (e) => {
-      player.setSpeed(parseFloat(e.target.value));
-      showToast(`Default speed set to ${e.target.value}×`);
-    });
-  }
 }
 
 // ---------- Mini Player (Compact Mobile + 3-Zone Docked Desktop Bar) ----------
@@ -1718,7 +1710,10 @@ document.addEventListener('click', (e) => {
     case 'open-daf-text-mode': {
       const ep = store.episodesById.get(target.dataset.id);
       if (ep) {
-        if (player.current?.id !== ep.id) player.play(ep, null);
+        if (player.current?.id !== ep.id) {
+          player.play(ep, null);
+          ui.dafPageIndex = 0;
+        }
         ui.dafMode = target.dataset.mode || 'text';
         ui.playerTab = 'daf';
         ui.playerOpen = true;
