@@ -1280,7 +1280,7 @@ function renderPlayerOverlay() {
       <div class="daf-toolbar">
         <div class="daf-toolbar-group">
           <div class="segmented" style="margin:0;">
-            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Daf</button>` : ''}
+            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Print</button>` : ''}
             <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Text</button>
           </div>
           ${amudPages.map((pg, idx) => `
@@ -1402,7 +1402,7 @@ function renderPlayerOverlay() {
           ${hasStudyPane ? `
             <div class="segmented mobile-studio-tabs" style="margin:0;">
               <button class="seg-btn ${ui.playerTab === 'controls' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Audio</button>
-              ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Text</button>` : ''}
+              ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf</button>` : ''}
               ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
             </div>
           ` : ''}
