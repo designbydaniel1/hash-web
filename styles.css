@@ -1046,6 +1046,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   border-bottom-color: transparent;
 }
 
+.episode-row:has(+ .episode-row:hover),
+.episode-row:has(+ .episode-row.playing) {
+  border-bottom-color: transparent;
+}
+
 .ep-art {
   position: relative;
   width: 48px;
