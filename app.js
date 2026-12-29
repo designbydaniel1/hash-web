@@ -158,16 +158,13 @@ function renderArtworkHtml(series, sizeClass = 'tile-art') {
   const bg = series?.color || '#0062E4';
   const badge = escapeHtml(badgeForSeries(series));
   const art = series?.artwork;
-  const countBadge = series?.tracks?.length ? `<span class="tile-badge-pill">${series.tracks.length}</span>` : '';
   if (art && isSecureHttps(art)) {
     return `<div class="${sizeClass}" style="background:${escapeHtml(bg)}">
       <img src="${escapeHtml(art)}" alt="${escapeHtml(series.short || series.title)}" loading="lazy" onerror="this.remove()" />
-      ${countBadge}
     </div>`;
   }
   return `<div class="${sizeClass}" style="background:linear-gradient(135deg, ${escapeHtml(bg)}, #101828)">
     <span>${badge}</span>
-    ${countBadge}
   </div>`;
 }
 
