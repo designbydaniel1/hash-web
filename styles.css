@@ -672,7 +672,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 
 .hero-card.blue {
-  background: linear-gradient(135deg, #0062E4 0%, #0A3E99 100%);
+  background: #0062E4;
   color: #FFFFFF;
 }
 
