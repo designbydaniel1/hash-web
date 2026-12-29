@@ -1025,18 +1025,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 4px;
+  padding: 12px;
+  margin: 0 -12px;
   border-bottom: 1px solid var(--divider);
   border-radius: 0;
-  transition: background 0.12s ease;
+  transition: background 0.12s ease, border-radius 0.12s ease;
   cursor: pointer;
 }
 
 .episode-row:last-child { border-bottom: none; }
-.episode-row:hover { background: var(--secondary-surface); }
+.episode-row:hover {
+  background: var(--secondary-surface);
+  border-radius: 14px;
+  border-bottom-color: transparent;
+}
 
 .episode-row.playing {
   background: var(--blue-soft);
+  border-radius: 14px;
+  border-bottom-color: transparent;
 }
 
 .ep-art {
