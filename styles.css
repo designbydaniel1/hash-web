@@ -1155,6 +1155,43 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   height: 18px;
 }
 
+.play-ring {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px) !important;
+  height: calc(100% + 4px) !important;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.play-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.play-ring .ring-track {
+  stroke: var(--divider);
+}
+
+.play-ring .ring-fill {
+  stroke: var(--blue-text);
+  stroke-linecap: round;
+}
+
+.play-circle-btn.active .play-ring .ring-track {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+
+.play-circle-btn.active .play-ring .ring-fill {
+  stroke: #FFFFFF;
+}
+
+@media (max-width: 899px) {
+  .episode-row .ep-progress {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Filter Pills & Segmented Controls
    ========================================================================== */

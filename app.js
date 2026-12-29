@@ -355,6 +355,15 @@ function renderEpisodeRow(ep, queueIds = null) {
     </div>
     <div class="ep-actions">
       <button class="play-circle-btn ${isCurrent ? 'active' : ''}" data-action="play-ep" data-id="${escapeHtml(ep.id)}" ${queueAttr} aria-label="${isPlaying ? 'Pause' : 'Play'}">
+        ${progress > 0 && progress < 1 ? (() => {
+          const r = 19;
+          const circ = 2 * Math.PI * r;
+          const dash = Math.max(4, Math.round(circ * progress * 10) / 10);
+          return `<svg class="play-ring" viewBox="0 0 42 42" aria-hidden="true">
+            <circle class="ring-track" cx="21" cy="21" r="${r}" />
+            <circle class="ring-fill" cx="21" cy="21" r="${r}" stroke-dasharray="${dash} ${circ.toFixed(1)}" />
+          </svg>`;
+        })() : ''}
         ${isPlaying ? ICONS.pause : ICONS.play}
       </button>
     </div>
