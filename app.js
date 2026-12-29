@@ -1434,7 +1434,7 @@ function renderPlayerOverlay() {
     `;
 
   const inlineTransportBar = `
-    <div class="${isFullscreen ? 'studio-fullscreen-bar' : 'studio-mobile-transport'}">
+    <div class="studio-mobile-transport">
       <div class="studio-mobile-transport-meta">
         <div class="studio-mobile-transport-title">${escapeHtml(ep.title)}</div>
         <div class="studio-mobile-transport-time" id="studio-mob-time">${formatDuration(player.currentTime)} / ${formatDuration(dur)}</div>
