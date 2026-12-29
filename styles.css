@@ -649,7 +649,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   letter-spacing: -0.02em;
   color: #FFFFFF;
   background: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: none;
 }
 
 @media (min-width: 900px) {
@@ -666,7 +667,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 
 .hero-card.surface .hero-thumb {
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .hero-card.blue {
@@ -958,7 +960,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   font-weight: 800;
   font-size: 28px;
   letter-spacing: -0.02em;
-  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
   margin-bottom: 8px;
 }
 
