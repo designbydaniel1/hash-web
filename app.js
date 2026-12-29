@@ -941,7 +941,7 @@ function renderMain() {
   }
 }
 
-// ---------- Mini Player ----------
+// ---------- Mini Player (Compact Mobile + 3-Zone Docked Desktop Bar) ----------
 function renderMiniPlayer() {
   const ep = player.current;
   if (!ep) {
@@ -953,18 +953,26 @@ function renderMiniPlayer() {
   const dur = player.duration || ep.duration || 0;
   const pct = dur > 0 ? Math.min(100, (player.currentTime / dur) * 100) : 0;
   const art = ep.artwork || ep.seriesArtwork;
+  const saved = store.isSaved(ep.id);
+  const dafRef = parseDafRef(ep.title);
+  const video = store.findVideoForEpisode(ep);
+  const vol = Number.isFinite(player.audio.volume) ? player.audio.volume : 1;
 
   miniPlayerSlot.innerHTML = `
-    <div class="mini-player" data-action="open-player" role="region" aria-label="Now playing">
+    <div class="mini-player" role="region" aria-label="Now playing">
       <div class="mini-progress-bar"><div class="mini-progress-fill" id="mini-progress-fill" style="width:${pct}%"></div></div>
       <div class="mini-inner">
-        <div class="mini-art" style="background:${escapeHtml(ep.seriesColor || '#0062E4')}">
-          ${art && isSecureHttps(art) ? `<img src="${escapeHtml(art)}" alt="" onerror="this.remove()" />` : 'HS'}
+        <div class="mini-left" data-action="open-player">
+          <div class="mini-art" style="background:${escapeHtml(ep.seriesColor || '#0062E4')}">
+            ${art && isSecureHttps(art) ? `<img src="${escapeHtml(art)}" alt="" onerror="this.remove()" />` : 'HS'}
+          </div>
+          <div class="mini-meta">
+            <div class="mini-title">${escapeHtml(ep.title)}</div>
+            <div class="mini-sub">${escapeHtml(ep.seriesTitle || 'Hashevaynu')} · <span id="mini-time">${formatDuration(player.currentTime)} / ${formatDuration(dur)}</span></div>
+          </div>
         </div>
-        <div class="mini-meta">
-          <div class="mini-title">${escapeHtml(ep.title)}</div>
-          <div class="mini-sub">${escapeHtml(ep.seriesTitle || 'Hashevaynu')} · <span id="mini-time">${formatDuration(player.currentTime)} / ${formatDuration(dur)}</span></div>
-        </div>
+
+        <!-- Mobile compact controls -->
         <div class="mini-controls">
           <button class="icon-btn ghost" data-action="skip" data-delta="-15" title="Back 15s" aria-label="Rewind 15 seconds" style="font-size:12px; font-weight:700;">-15</button>
           <button class="play-circle-btn active" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}">
@@ -972,12 +980,59 @@ function renderMiniPlayer() {
           </button>
           <button class="icon-btn ghost" data-action="skip" data-delta="30" title="Forward 30s" aria-label="Forward 30 seconds" style="font-size:12px; font-weight:700;">+30</button>
         </div>
+
+        <!-- Desktop Center: Transport + Scrubber -->
+        <div class="mini-center">
+          <div class="mini-center-buttons">
+            <button class="icon-btn ghost" data-action="skip" data-delta="-15" title="Back 15s" aria-label="Rewind 15 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">-15</button>
+            <button class="play-circle-btn active" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}" style="width:38px; height:38px;">
+              ${player.isPlaying ? ICONS.pause : ICONS.play}
+            </button>
+            <button class="icon-btn ghost" data-action="skip" data-delta="30" title="Forward 30s" aria-label="Forward 30 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">+30</button>
+          </div>
+          <div class="mini-scrubber-row">
+            <span id="mini-cur">${formatDuration(player.currentTime)}</span>
+            <input id="mini-scrubber" type="range" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(player.currentTime)}" aria-label="Seek audio" />
+            <span id="mini-dur">${formatDuration(dur)}</span>
+          </div>
+        </div>
+
+        <!-- Desktop Right: Speed, Daf/Video shortcuts, Save, Volume, Expand -->
+        <div class="mini-right">
+          <button class="mini-chip" data-action="cycle-speed" title="Playback speed">${player.speed}×</button>
+          ${dafRef ? `<button class="mini-chip accent" data-action="open-daf-text" data-id="${escapeHtml(ep.id)}" title="Open Daf Text & Printed Daf">Daf</button>` : ''}
+          ${video ? `<button class="mini-chip accent" data-action="open-player-video" title="Watch video">Video</button>` : ''}
+          <button class="icon-btn ghost" data-action="toggle-save" data-id="${escapeHtml(ep.id)}" title="${saved ? 'Saved' : 'Save shiur'}" aria-label="Save shiur" style="width:34px; height:34px; color:${saved ? 'var(--blue-text)' : 'var(--text-secondary)'};">
+            ${saved ? ICONS.savedFilled : ICONS.saved}
+          </button>
+          <div class="mini-vol" title="Volume">
+            <input id="mini-volume" type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volume" />
+          </div>
+          <button class="mini-chip" data-action="open-player" title="Expand player">Expand</button>
+        </div>
       </div>
     </div>
   `;
+
+  const miniScrubber = document.getElementById('mini-scrubber');
+  if (miniScrubber) {
+    miniScrubber.addEventListener('input', (e) => {
+      const cur = document.getElementById('mini-cur');
+      if (cur) cur.textContent = formatDuration(parseFloat(e.target.value));
+    });
+    miniScrubber.addEventListener('change', (e) => {
+      player.seek(parseFloat(e.target.value));
+    });
+  }
+  const miniVol = document.getElementById('mini-volume');
+  if (miniVol) {
+    miniVol.addEventListener('input', (e) => {
+      player.setVolume(parseFloat(e.target.value));
+    });
+  }
 }
 
-// ---------- Full Player Overlay ----------
+// ---------- Full Player Overlay (Study Studio Split View) ----------
 function renderPlayerOverlay() {
   if (!ui.playerOpen || !player.current) {
     playerOverlay.classList.add('hidden');
@@ -994,124 +1049,175 @@ function renderPlayerOverlay() {
   const video = store.findVideoForEpisode(ep);
   const sleepLabel = player.getSleepRemainingLabel();
   const shasName = dafRef ? SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] : null;
-  const printedUrl = (dafRef && shasName)
-    ? `https://www.shas.org/daf-pdf/api/?masechta=${shasName}&daf=${dafRef.dapim[0]}&amud=a`
-    : null;
+  const hasStudyPane = Boolean(dafRef || video);
 
-  let bodyHtml = '';
+  // Pick a valid right-pane tab automatically
+  if (ui.playerTab === 'daf' && !dafRef) ui.playerTab = video ? 'video' : 'controls';
+  if (ui.playerTab === 'video' && !video) ui.playerTab = dafRef ? 'daf' : 'controls';
 
-  if (ui.playerTab === 'daf' && dafRef) {
-    const key = `${dafRef.sefariaName}:${dafRef.dapim.join(',')}`;
-    const amudPages = dafRef.dapim.flatMap((d) => [
-      { daf: d, amud: 'a', label: `${d}a` },
-      { daf: d, amud: 'b', label: `${d}b` },
-    ]);
+  const activeRightMode = (ui.playerTab === 'video' && video)
+    ? 'video'
+    : dafRef
+      ? 'daf'
+      : video
+        ? 'video'
+        : null;
+
+  // Build Up Next items from queue
+  let upNext = [];
+  if (player.queue && player.queue.length > 1) {
+    const idx = player.queue.findIndex((x) => x.id === ep.id);
+    if (idx >= 0) upNext = player.queue.slice(idx + 1, idx + 4);
+  }
+
+  // Build Study Pane HTML (Printed Daf / Gemara Text / Video)
+  let studyHtml = '';
+  if (hasStudyPane) {
+    const amudPages = dafRef
+      ? dafRef.dapim.flatMap((d) => [
+          { daf: d, amud: 'a', label: `${d}a` },
+          { daf: d, amud: 'b', label: `${d}b` },
+        ])
+      : [];
     const activeIdx = Math.min(ui.dafPageIndex || 0, Math.max(0, amudPages.length - 1));
     const activePage = amudPages[activeIdx];
     const activePdfUrl = (shasName && activePage)
       ? `https://www.shas.org/daf-pdf/api/?masechta=${shasName}&daf=${activePage.daf}&amud=${activePage.amud}`
-      : printedUrl;
+      : null;
 
-    if (ui.dafMode === 'text' && ui.dafTextState.key !== key && !ui.dafTextState.loading) {
-      ui.dafTextState = { key, loading: true, pages: [], error: null };
-      store.fetchDafText(dafRef.sefariaName, dafRef.dapim).then((pages) => {
-        ui.dafTextState = { key, loading: false, pages, error: pages.length === 0 ? 'Text unavailable right now.' : null };
-        if (ui.playerOpen && ui.playerTab === 'daf') renderPlayerOverlay();
-      });
+    if (dafRef && activeRightMode === 'daf' && ui.dafMode === 'text') {
+      const key = `${dafRef.sefariaName}:${dafRef.dapim.join(',')}`;
+      if (ui.dafTextState.key !== key && !ui.dafTextState.loading) {
+        ui.dafTextState = { key, loading: true, pages: [], error: null };
+        store.fetchDafText(dafRef.sefariaName, dafRef.dapim).then((pages) => {
+          ui.dafTextState = { key, loading: false, pages, error: pages.length === 0 ? 'Text unavailable right now.' : null };
+          if (ui.playerOpen) renderPlayerOverlay();
+        });
+      }
     }
 
-    bodyHtml = `
+    studyHtml = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
         <div class="segmented" style="margin:0;">
-          <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Gemara Text</button>
-          ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Printed Daf</button>` : ''}
+          ${dafRef && shasName ? `<button class="seg-btn ${activeRightMode === 'daf' && ui.dafMode === 'printed' ? 'active' : ''}" data-action="studio-view" data-view="printed">Printed Daf</button>` : ''}
+          ${dafRef ? `<button class="seg-btn ${activeRightMode === 'daf' && ui.dafMode === 'text' ? 'active' : ''}" data-action="studio-view" data-view="text">Gemara Text</button>` : ''}
+          ${video ? `<button class="seg-btn ${activeRightMode === 'video' ? 'active' : ''}" data-action="studio-view" data-view="video">Video</button>` : ''}
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:13px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>
-          ${activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : ''}
+          ${dafRef && activeRightMode === 'daf' ? `<span style="font-size:12px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>` : ''}
+          ${activeRightMode === 'daf' && activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : ''}
         </div>
       </div>
 
-      ${ui.dafMode === 'printed' && activePdfUrl
+      ${activeRightMode === 'video' && video
         ? `
-          <div class="pill-row" style="margin-bottom:10px;">
-            ${amudPages.map((pg, idx) => `
-              <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">Daf ${pg.label}</button>
-            `).join('')}
+          <div class="video-frame-wrap">
+            <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
-          <div class="daf-pdf-wrap">
-            <iframe src="${escapeHtml(activePdfUrl)}#view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
-          </div>
-          <p class="helper-text">Source: shas.org. If your browser doesn't display inline PDFs, tap <strong>Open PDF</strong> above.</p>
         `
-        : ui.dafTextState.loading
-          ? `<div class="empty-state"><div class="spinner"></div><p>Loading Gemara text from Sefaria…</p></div>`
-          : ui.dafTextState.error
-            ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
-            : `<div class="daf-text-box">
-                ${ui.dafTextState.pages.map((p) => `
-                  <h4>${escapeHtml(p.heading)}</h4>
-                  ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
-                `).join('')}
-              </div>`
+        : activeRightMode === 'daf' && ui.dafMode === 'printed' && activePdfUrl
+          ? `
+            <div class="pill-row" style="margin-bottom:10px;">
+              ${amudPages.map((pg, idx) => `
+                <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">Daf ${pg.label}</button>
+              `).join('')}
+            </div>
+            <div class="daf-pdf-wrap">
+              <iframe src="${escapeHtml(activePdfUrl)}#view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
+            </div>
+            <p class="helper-text">Source: shas.org. If your browser doesn't display inline PDFs, tap <strong>Open PDF</strong> above.</p>
+          `
+          : ui.dafTextState.loading
+            ? `<div class="empty-state"><div class="spinner"></div><p>Loading Gemara text from Sefaria…</p></div>`
+            : ui.dafTextState.error
+              ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
+              : `<div class="daf-text-box">
+                  ${ui.dafTextState.pages.map((p) => `
+                    <h4>${escapeHtml(p.heading)}</h4>
+                    ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
+                  `).join('')}
+                </div>`
       }
-    `;
-  } else if (ui.playerTab === 'video' && video) {
-    bodyHtml = `
-      <div class="video-frame-wrap">
-        <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-      </div>
-    `;
-  } else {
-    bodyHtml = `
-      <div class="player-hero horizontal">
-        <div class="player-art">
-          ${art && isSecureHttps(art) ? `<img src="${escapeHtml(art)}" alt="" onerror="this.remove()" />` : 'HS'}
-        </div>
-        <div style="flex:1; min-width:0;">
-          <h2 class="player-title">${escapeHtml(ep.title)}</h2>
-          <p class="player-series" data-action="open-series-from-player" data-id="${escapeHtml(ep.seriesId)}">${escapeHtml(ep.seriesTitle || 'Hashevaynu')}</p>
-          <p class="hero-meta" style="color:var(--text-secondary);">${escapeHtml(formatDate(ep.date))}${ep.duration ? ' · ' + formatDurationShort(ep.duration) : ''}</p>
-        </div>
-      </div>
-
-      <div class="player-scrubber">
-        <input id="player-scrubber" class="scrubber-input" type="range" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(player.currentTime)}" />
-        <div class="scrubber-times">
-          <span id="player-time-cur">${formatDuration(player.currentTime)}</span>
-          <span id="player-time-dur">${formatDuration(dur)}</span>
-        </div>
-      </div>
-
-      <div class="player-transport">
-        <button class="transport-skip" data-action="skip" data-delta="-15" aria-label="Back 15 seconds">-15s</button>
-        <button class="transport-play" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}">
-          ${player.isPlaying ? ICONS.pause : ICONS.play}
-        </button>
-        <button class="transport-skip" data-action="skip" data-delta="30" aria-label="Forward 30 seconds">+30s</button>
-      </div>
-
-      <div class="player-tools">
-        <button class="pill-btn" data-action="cycle-speed">${player.speed}× Speed</button>
-        <button class="pill-btn ${saved ? 'active' : ''}" data-action="toggle-save" data-id="${escapeHtml(ep.id)}">${saved ? ICONS.savedFilled + ' Saved' : ICONS.saved + ' Save'}</button>
-        <button class="pill-btn ${done ? 'active' : ''}" data-action="toggle-done" data-id="${escapeHtml(ep.id)}">${ICONS.check} ${done ? 'Completed' : 'Mark Done'}</button>
-        <button class="pill-btn ${sleepLabel ? 'active' : ''}" data-action="cycle-sleep">${ICONS.clock} ${sleepLabel ? sleepLabel : 'Sleep'}</button>
-        <button class="pill-btn" data-action="share-ep" data-id="${escapeHtml(ep.id)}">${ICONS.share} Share</button>
-      </div>
     `;
   }
 
+  const leftClasses = (hasStudyPane && ui.playerTab !== 'controls')
+    ? 'studio-left studio-left-hidden-mobile'
+    : 'studio-left';
+  const rightClasses = (hasStudyPane && ui.playerTab === 'controls')
+    ? 'studio-right studio-right-hidden-mobile'
+    : 'studio-right';
+
   playerOverlay.innerHTML = `
-    <div class="overlay-sheet wide">
+    <div class="overlay-sheet ${hasStudyPane ? 'studio' : 'wide'}">
       <div class="overlay-header">
-        <div class="segmented" style="margin:0;">
-          <button class="seg-btn ${ui.playerTab === 'controls' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Player</button>
-          ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf Text</button>` : ''}
-          ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+          <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-secondary);">
+            ${hasStudyPane ? 'Study Studio' : 'Now Playing'}
+          </span>
+          ${hasStudyPane ? `
+            <div class="segmented mobile-studio-tabs" style="margin:0;">
+              <button class="seg-btn ${ui.playerTab === 'controls' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Player</button>
+              ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf</button>` : ''}
+              ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
+            </div>
+          ` : ''}
         </div>
         <button class="icon-btn ghost" data-action="close-player" aria-label="Close player">${ICONS.close}</button>
       </div>
-      <div class="overlay-body">${bodyHtml}</div>
+
+      <div class="studio-grid ${hasStudyPane ? 'split' : ''}">
+        <div class="${leftClasses}">
+          <div class="player-hero ${hasStudyPane ? '' : 'horizontal'}" style="padding-bottom:6px;">
+            <div class="player-art" style="${hasStudyPane ? 'width:112px; height:112px; font-size:32px;' : ''}">
+              ${art && isSecureHttps(art) ? `<img src="${escapeHtml(art)}" alt="" onerror="this.remove()" />` : 'HS'}
+            </div>
+            <div style="flex:1; min-width:0;">
+              <h2 class="player-title" style="${hasStudyPane ? 'font-size:18px;' : ''}">${escapeHtml(ep.title)}</h2>
+              <p class="player-series" data-action="open-series-from-player" data-id="${escapeHtml(ep.seriesId)}">${escapeHtml(ep.seriesTitle || 'Hashevaynu')}</p>
+              <p class="hero-meta" style="color:var(--text-secondary);">${escapeHtml(formatDate(ep.date))}${ep.duration ? ' · ' + formatDurationShort(ep.duration) : ''}</p>
+            </div>
+          </div>
+
+          <div class="player-scrubber">
+            <input id="player-scrubber" class="scrubber-input" type="range" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(player.currentTime)}" />
+            <div class="scrubber-times">
+              <span id="player-time-cur">${formatDuration(player.currentTime)}</span>
+              <span id="player-time-dur">${formatDuration(dur)}</span>
+            </div>
+          </div>
+
+          <div class="player-transport" style="margin:6px 0;">
+            <button class="transport-skip" data-action="skip" data-delta="-15" aria-label="Back 15 seconds">-15s</button>
+            <button class="transport-play" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}">
+              ${player.isPlaying ? ICONS.pause : ICONS.play}
+            </button>
+            <button class="transport-skip" data-action="skip" data-delta="30" aria-label="Forward 30 seconds">+30s</button>
+          </div>
+
+          <div class="player-tools">
+            <button class="pill-btn" data-action="cycle-speed">${player.speed}× Speed</button>
+            <button class="pill-btn ${saved ? 'active' : ''}" data-action="toggle-save" data-id="${escapeHtml(ep.id)}">${saved ? ICONS.savedFilled + ' Saved' : ICONS.saved + ' Save'}</button>
+            <button class="pill-btn ${done ? 'active' : ''}" data-action="toggle-done" data-id="${escapeHtml(ep.id)}">${ICONS.check} ${done ? 'Done' : 'Mark Done'}</button>
+            <button class="pill-btn ${sleepLabel ? 'active' : ''}" data-action="cycle-sleep">${ICONS.clock} ${sleepLabel ? sleepLabel : 'Sleep'}</button>
+            <button class="pill-btn" data-action="share-ep" data-id="${escapeHtml(ep.id)}">${ICONS.share} Share</button>
+          </div>
+
+          ${upNext.length > 0 ? `
+            <div class="studio-upnext">
+              <div class="studio-upnext-label">Up Next</div>
+              ${upNext.map((n) => `
+                <button class="studio-upnext-item" data-action="play-ep" data-id="${escapeHtml(n.id)}">
+                  <span class="studio-upnext-title">${escapeHtml(n.title)}</span>
+                  <span class="studio-upnext-dur">${escapeHtml(formatDurationShort(n.duration))}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        ${hasStudyPane ? `<div class="${rightClasses}">${studyHtml}</div>` : ''}
+      </div>
     </div>
   `;
   playerOverlay.classList.remove('hidden');
@@ -1136,6 +1242,16 @@ function updateLiveTimeElements() {
   if (fill) fill.style.width = `${pct}%`;
   const miniTime = document.getElementById('mini-time');
   if (miniTime) miniTime.textContent = `${formatDuration(player.currentTime)} / ${formatDuration(dur)}`;
+
+  const miniScrubber = document.getElementById('mini-scrubber');
+  if (miniScrubber && document.activeElement !== miniScrubber) {
+    miniScrubber.max = String(Math.max(1, Math.floor(dur)));
+    miniScrubber.value = String(Math.floor(player.currentTime));
+  }
+  const miniCur = document.getElementById('mini-cur');
+  if (miniCur) miniCur.textContent = formatDuration(player.currentTime);
+  const miniDur = document.getElementById('mini-dur');
+  if (miniDur) miniDur.textContent = formatDuration(dur);
 
   const scrubber = document.getElementById('player-scrubber');
   if (scrubber && document.activeElement !== scrubber) {
@@ -1385,6 +1501,22 @@ document.addEventListener('click', (e) => {
       ui.playerTab = target.dataset.ptab;
       renderPlayerOverlay();
       break;
+    case 'open-player-video':
+      ui.playerTab = 'video';
+      ui.playerOpen = true;
+      renderPlayerOverlay();
+      break;
+    case 'studio-view': {
+      const v = target.dataset.view;
+      if (v === 'video') {
+        ui.playerTab = 'video';
+      } else {
+        ui.playerTab = 'daf';
+        ui.dafMode = v; // 'printed' | 'text'
+      }
+      renderPlayerOverlay();
+      break;
+    }
     case 'daf-mode':
       ui.dafMode = target.dataset.mode;
       renderPlayerOverlay();

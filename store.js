@@ -389,6 +389,7 @@ export class AudioPlayer {
     this.currentTime = 0;
     this.duration = 0;
     this.speed = store.prefs.speed || 1.0;
+    this.audio.volume = Number.isFinite(store.prefs.volume) ? store.prefs.volume : 1;
     this.sleepTimerEnd = null;
     this.sleepTimerInterval = null;
     this.listeners = new Set();
@@ -556,6 +557,12 @@ export class AudioPlayer {
     this.audio.playbackRate = rate;
     this.store.setPref('speed', rate);
     this.emit('state');
+  }
+
+  setVolume(val) {
+    const v = Math.max(0, Math.min(1, Number(val)));
+    this.audio.volume = v;
+    this.store.setPref('volume', v);
   }
 
   setSleepTimer(minutes) {
