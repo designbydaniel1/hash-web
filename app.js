@@ -512,28 +512,55 @@ function renderSeriesDetailScreen(seriesId) {
 
   const tracks = series.tracks || [];
   const isDaf = series.category === 'daf';
-  const doneCount = tracks.filter((e) => store.isFinished(e.id)).length;
-  const pct = tracks.length > 0 ? Math.round((doneCount / tracks.length) * 100) : 0;
+
+  let dafMapHtml = '';
+  if (isDaf) {
+    const lastDaf = getLastDaf(series.short || series.title) || 100;
+    const byDaf = new Map();
+    for (const ep of tracks) {
+      const n = extractDafNumber(ep.title);
+      if (n && !byDaf.has(n)) byDaf.set(n, ep);
+    }
+    let cells = '';
+    for (let d = 2; d <= lastDaf; d++) {
+      const ep = byDaf.get(d);
+      if (!ep) {
+        cells += `<div class="daf-cell">${d}</div>`;
+        continue;
+      }
+      const p = store.getProgress(ep);
+      const cls = p >= 1 ? 'done' : p > 0 ? 'in-progress' : 'available';
+      cells += `<button class="daf-cell ${cls}" data-action="play-ep" data-id="${escapeHtml(ep.id)}" data-queue="series:${escapeHtml(series.id)}" title="${escapeHtml(ep.title)}">${d}</button>`;
+    }
+    dafMapHtml = `
+      <details class="daf-map-accordion">
+        <summary class="daf-map-summary">
+          <span>Daf Map</span>
+          <span class="daf-map-summary-chevron">${ICONS.chevronRight}</span>
+        </summary>
+        <div class="daf-grid">${cells}</div>
+      </details>
+    `;
+  }
 
   return `
     <button class="back-btn" data-action="back">${ICONS.back} Back</button>
 
-    <div class="hero-card surface" style="margin-bottom:20px;">
+    <div class="hero-card surface" style="margin-bottom:16px;">
       <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
         <div style="width:96px; flex-shrink:0;">${renderArtworkHtml(series, 'tile-art')}</div>
         <div style="flex:1; min-width:200px;">
           <div class="hero-eyebrow">${escapeHtml(series.category || 'Series')}</div>
           <h1 class="hero-title" style="margin-top:4px;">${escapeHtml(series.short || series.title)}</h1>
-          <p class="hero-meta">${tracks.length} shiurim · ${doneCount} completed (${pct}%)</p>
+          <p class="hero-meta">${tracks.length} shiurim</p>
           <div class="hero-actions" style="margin-top:12px;">
             ${tracks[0] ? `<button class="btn btn-primary btn-sm" data-action="play-ep" data-id="${escapeHtml(tracks[0].id)}" data-queue="series:${escapeHtml(series.id)}">${ICONS.play} Play Latest</button>` : ''}
-            ${isDaf ? `<button class="btn btn-secondary btn-sm" data-action="open-masechta-map" data-id="${escapeHtml(series.id)}">Daf Map</button>` : ''}
-            ${series.link && isSecureHttps(series.link) ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(series.link)}" target="_blank" rel="noopener noreferrer">SoundCloud ${ICONS.external}</a>` : ''}
           </div>
         </div>
       </div>
-      <div class="progress-track neutral" style="margin-top:12px;"><div class="progress-fill blue" style="width:${pct}%"></div></div>
     </div>
+
+    ${dafMapHtml}
 
     <div class="card">
       ${tracks.map((ep) => renderEpisodeRow(ep, `series:${series.id}`)).join('')}

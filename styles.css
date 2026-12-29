@@ -1178,6 +1178,50 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   padding: 16px;
 }
 
+.daf-map-accordion {
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.daf-map-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background 0.12s ease;
+}
+
+.daf-map-summary::-webkit-details-marker {
+  display: none;
+}
+
+.daf-map-summary:hover {
+  background: var(--secondary-surface);
+}
+
+.daf-map-summary-chevron {
+  display: inline-flex;
+  color: var(--text-secondary);
+  transition: transform 0.18s ease;
+}
+
+.daf-map-accordion[open] .daf-map-summary-chevron {
+  transform: rotate(90deg);
+}
+
+.daf-map-accordion[open] .daf-map-summary {
+  border-bottom: 1px solid var(--divider);
+}
+
 .daf-cell {
   display: flex;
   align-items: center;
