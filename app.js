@@ -782,7 +782,7 @@ function renderMoreScreen() {
     <div class="page-header">
       <div>
         <h1 class="page-title">More</h1>
-        <p class="page-subtitle">Speakers, topics, settings &amp; Yeshivas Hashevaynu</p>
+        <p class="page-subtitle desktop-only">Speakers, topics, settings &amp; Yeshivas Hashevaynu</p>
       </div>
     </div>
 
