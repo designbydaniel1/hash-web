@@ -416,15 +416,6 @@ function renderDafScreen() {
           <button class="btn btn-white-outline" data-action="open-daf-text" data-id="${escapeHtml(todays.episode.id)}">Read Daf Text</button>
           <button class="btn btn-white-outline" data-action="open-masechta-map" data-id="${escapeHtml(todays.series.id)}">Masechta Map</button>
         </div>
-        ${current ? `
-          <div class="hero-progress-wrap">
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div class="hero-progress-label">
-              <span>${escapeHtml(current.short || current.title)}: ${learnedCount} of ${totalCount} learned</span>
-              <span>${pct}%</span>
-            </div>
-          </div>
-        ` : ''}
       </div>
     ` : ''}
 
