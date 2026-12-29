@@ -256,12 +256,22 @@ function renderHomeScreen() {
     `).join('')}
 
     <div class="hero-grid ${heroSeries ? 'two-col' : ''}">
-      ${todays ? `
+      ${todays ? (() => {
+        const dafArt = todays.episode.artwork || todays.episode.seriesArtwork || todays.series.artwork;
+        const dafBadge = escapeHtml(badgeForSeries(todays.series));
+        return `
         <div class="hero-card blue">
-          <div>
-            <div class="hero-eyebrow">Today's Daf Yomi</div>
-            <h2 class="hero-title">${escapeHtml(todays.episode.title)}</h2>
-            <p class="hero-meta">Rabbi Avi Zakutinsky · ${escapeHtml(formatDate(todays.episode.date))}${todays.episode.duration ? ' · ' + formatDurationShort(todays.episode.duration) : ''}</p>
+          <div class="hero-card-top">
+            <div class="hero-card-copy">
+              <div class="hero-eyebrow">Today's Daf Yomi</div>
+              <h2 class="hero-title">${escapeHtml(todays.episode.title)}</h2>
+              <p class="hero-meta">Rabbi Avi Zakutinsky · ${escapeHtml(formatDate(todays.episode.date))}${todays.episode.duration ? ' · ' + formatDurationShort(todays.episode.duration) : ''}</p>
+            </div>
+            <div class="hero-thumb">
+              ${dafArt && isSecureHttps(dafArt)
+                ? `<img src="${escapeHtml(dafArt)}" alt="${escapeHtml(todays.series.short || todays.series.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${dafBadge}'}))" />`
+                : `<span>${dafBadge}</span>`}
+            </div>
           </div>
           <div class="hero-actions">
             <button class="btn btn-white" data-action="play-ep" data-id="${escapeHtml(todays.episode.id)}" data-queue="series:${escapeHtml(todays.series.id)}">
@@ -270,21 +280,32 @@ function renderHomeScreen() {
             <button class="btn btn-white-outline" data-action="open-series" data-id="${escapeHtml(todays.series.id)}">Open Masechta</button>
           </div>
         </div>
-      ` : ''}
+      `; })() : ''}
 
-      ${heroSeries ? `
+      ${heroSeries ? (() => {
+        const heroArt = heroSeries.artwork || heroSeries.tracks?.[0]?.artwork;
+        const heroBadge = escapeHtml(badgeForSeries(heroSeries));
+        const heroBg = escapeHtml(heroSeries.color || '#0062E4');
+        return `
         <div class="hero-card surface">
-          <div>
-            <div class="hero-eyebrow">${heroSeries.pinned ? 'Pinned Series' : 'Featured Series'}</div>
-            <h2 class="hero-title">${escapeHtml(heroSeries.short || heroSeries.title)}</h2>
-            <p class="hero-meta">${heroSeries.tracks?.length || 0} shiurim · Updated ${escapeHtml(formatDate(heroSeries.lastModified || heroSeries.created))}</p>
+          <div class="hero-card-top">
+            <div class="hero-card-copy">
+              <div class="hero-eyebrow">${heroSeries.pinned ? 'Pinned Series' : 'Featured Series'}</div>
+              <h2 class="hero-title">${escapeHtml(heroSeries.short || heroSeries.title)}</h2>
+              <p class="hero-meta">${heroSeries.tracks?.length || 0} shiurim · Updated ${escapeHtml(formatDate(heroSeries.lastModified || heroSeries.created))}</p>
+            </div>
+            <div class="hero-thumb" style="background:linear-gradient(135deg, ${heroBg}, #101828)">
+              ${heroArt && isSecureHttps(heroArt)
+                ? `<img src="${escapeHtml(heroArt)}" alt="${escapeHtml(heroSeries.short || heroSeries.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${heroBadge}'}))" />`
+                : `<span>${heroBadge}</span>`}
+            </div>
           </div>
           <div class="hero-actions">
             <button class="btn btn-primary" data-action="open-series" data-id="${escapeHtml(heroSeries.id)}">Browse Series</button>
             <button class="btn btn-secondary" data-action="tab" data-tab="series">All Series</button>
           </div>
         </div>
-      ` : ''}
+      `; })() : ''}
     </div>
 
     ${inProgress.length > 0 ? `
