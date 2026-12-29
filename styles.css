@@ -1953,32 +1953,46 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   z-index: 120;
 }
 
-.studio-grid.fullscreen-text {
-  grid-template-columns: 1fr !important;
-}
-
-.studio-grid.fullscreen-text .studio-left {
-  display: none !important;
-}
-
-.studio-grid.fullscreen-text .studio-right {
-  display: flex !important;
-  padding: 16px 24px 20px;
-}
-
-.studio-grid.fullscreen-text .daf-pdf-wrap {
+.overlay-sheet.studio.fullscreen .studio-right .daf-pdf-wrap {
   min-height: 0;
   height: 100%;
 }
 
-.studio-fullscreen-bar {
-  display: flex;
+.daf-font-controls {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-top: 1px solid var(--divider);
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
   background: var(--surface);
-  flex-shrink: 0;
+  border: 1px solid var(--divider);
+}
+
+.daf-font-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  transition: background 0.12s ease;
+}
+
+.daf-font-btn:hover {
+  background: var(--secondary-surface);
+}
+
+.daf-font-size-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .studio-grid {

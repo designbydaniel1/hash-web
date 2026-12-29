@@ -1001,14 +1001,11 @@ function renderMiniPlayer() {
           </div>
         </div>
 
-        <!-- Desktop Right: Speed, Daf/Video shortcuts, Save, Volume, Expand -->
+        <!-- Desktop Right: Daf Text · Printed Text · Video · Audio Control · Expand -->
         <div class="mini-right">
-          <button class="mini-chip" data-action="cycle-speed" title="Playback speed">${player.speed}×</button>
-          ${dafRef ? `<button class="mini-chip accent" data-action="open-daf-text" data-id="${escapeHtml(ep.id)}" title="Open Daf Text & Printed Daf">Daf</button>` : ''}
+          ${dafRef ? `<button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="text" title="Open Gemara Text">Daf Text</button>` : ''}
+          ${dafRef && SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] ? `<button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="printed" title="Open Printed Daf PDF">Printed Text</button>` : ''}
           ${video ? `<button class="mini-chip accent" data-action="open-player-video" title="Watch video">Video</button>` : ''}
-          <button class="icon-btn ghost" data-action="toggle-save" data-id="${escapeHtml(ep.id)}" title="${saved ? 'Saved' : 'Save shiur'}" aria-label="Save shiur" style="width:34px; height:34px; color:${saved ? 'var(--blue-text)' : 'var(--text-secondary)'};">
-            ${saved ? ICONS.savedFilled : ICONS.saved}
-          </button>
           <div class="mini-vol" title="Volume">
             <input id="mini-volume" type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volume" />
           </div>
@@ -1095,6 +1092,7 @@ function renderPlayerOverlay() {
       }
     }
 
+    const dafFontSize = Number(store.prefs.dafFontSize || 20);
     studyHtml = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
         <div class="segmented" style="margin:0;">
@@ -1102,6 +1100,13 @@ function renderPlayerOverlay() {
           <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Gemara Text</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${ui.dafMode === 'text' ? `
+            <div class="daf-font-controls" aria-label="Text size">
+              <button class="daf-font-btn" data-action="daf-font-size" data-delta="-2" title="Smaller text" aria-label="Smaller text">A−</button>
+              <span class="daf-font-size-label">${dafFontSize}px</span>
+              <button class="daf-font-btn" data-action="daf-font-size" data-delta="2" title="Bigger text" aria-label="Bigger text">A+</button>
+            </div>
+          ` : ''}
           <span style="font-size:12px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>
           ${activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : ''}
         </div>
@@ -1123,7 +1128,7 @@ function renderPlayerOverlay() {
           ? `<div class="empty-state"><div class="spinner"></div><p>Loading Gemara text from Sefaria…</p></div>`
           : ui.dafTextState.error
             ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
-            : `<div class="daf-text-box">
+            : `<div class="daf-text-box" style="font-size:${dafFontSize}px;">
                 ${ui.dafTextState.pages.map((p) => `
                   <h4>${escapeHtml(p.heading)}</h4>
                   ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
@@ -1213,9 +1218,9 @@ function renderPlayerOverlay() {
       <div class="overlay-header">
         <div style="display:flex; align-items:center; gap:12px; min-width:0;">
           <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-secondary);">
-            ${isFullscreen ? 'Full Screen Text' : (hasStudyPane ? 'Study Studio' : 'Now Playing')}
+            ${hasStudyPane ? 'Study Studio' : 'Now Playing'}
           </span>
-          ${hasStudyPane && !isFullscreen ? `
+          ${hasStudyPane ? `
             <div class="segmented mobile-studio-tabs" style="margin:0;">
               <button class="seg-btn ${ui.playerTab !== 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Player</button>
               ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf</button>` : ''}
@@ -1224,7 +1229,7 @@ function renderPlayerOverlay() {
         </div>
         <div style="display:flex; align-items:center; gap:4px;">
           ${hasDafPane ? `
-            <button class="icon-btn ghost" data-action="toggle-studio-fullscreen" title="${isFullscreen ? 'Exit full screen text' : 'Full screen text'}" aria-label="${isFullscreen ? 'Exit full screen text' : 'Full screen text'}">
+            <button class="icon-btn ghost" data-action="toggle-studio-fullscreen" title="${isFullscreen ? 'Exit full screen' : 'Full screen'}" aria-label="${isFullscreen ? 'Exit full screen' : 'Full screen'}">
               ${isFullscreen ? ICONS.collapse : ICONS.expand}
             </button>
           ` : ''}
@@ -1232,7 +1237,7 @@ function renderPlayerOverlay() {
         </div>
       </div>
 
-      <div class="studio-grid ${hasStudyPane ? 'split' : ''} ${isFullscreen ? 'fullscreen-text' : ''}">
+      <div class="studio-grid ${hasStudyPane ? 'split' : ''}">
         <div class="${leftClasses}">
           ${mediaToggleHtml}
           ${leftMediaHtml}
@@ -1261,7 +1266,7 @@ function renderPlayerOverlay() {
         ${hasStudyPane ? `<div class="${rightClasses}">${studyHtml}</div>` : ''}
       </div>
 
-      ${(isFullscreen || (hasStudyPane && ui.playerTab === 'daf')) ? inlineTransportBar : ''}
+      ${(hasStudyPane && ui.playerTab === 'daf') ? inlineTransportBar : ''}
     </div>
   `;
   playerOverlay.classList.remove('hidden');
@@ -1588,6 +1593,24 @@ document.addEventListener('click', (e) => {
       ui.dafPageIndex = Number(target.dataset.index || 0);
       renderPlayerOverlay();
       break;
+    case 'daf-font-size': {
+      const cur = Number(store.prefs.dafFontSize || 20);
+      const next = Math.max(14, Math.min(36, cur + Number(target.dataset.delta || 0)));
+      store.setPref('dafFontSize', next);
+      renderPlayerOverlay();
+      break;
+    }
+    case 'open-daf-text-mode': {
+      const ep = store.episodesById.get(target.dataset.id);
+      if (ep) {
+        if (player.current?.id !== ep.id) player.play(ep, null);
+        ui.dafMode = target.dataset.mode || 'text';
+        ui.playerTab = 'daf';
+        ui.playerOpen = true;
+        renderPlayerOverlay();
+      }
+      break;
+    }
     case 'toggle-save': {
       const added = store.toggleSaved(target.dataset.id);
       showToast(added ? 'Saved to Bookmarks' : 'Removed from Bookmarks');
