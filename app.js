@@ -501,7 +501,7 @@ function renderDafScreen() {
       <div class="page-header-left">
         <div>
           <h1 class="page-title">Daf Yomi</h1>
-          <p class="page-subtitle">Rabbi Avi Zakutinsky · Audio, Sefaria text &amp; printed daf</p>
+          <p class="page-subtitle">Rabbi Avi Zakutinsky</p>
         </div>
       </div>
       <div class="header-actions">
