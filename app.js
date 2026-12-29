@@ -638,7 +638,7 @@ function renderSeriesListScreen() {
       <div class="page-header-left">
         <div>
           <h1 class="page-title">Series</h1>
-          <p class="page-subtitle">${store.playlists.length} playlists across Halacha, Daf Yomi, Machshava &amp; more</p>
+          <p class="page-subtitle desktop-only">${store.playlists.length} playlists across Halacha, Daf Yomi, Machshava &amp; more</p>
         </div>
       </div>
       <div class="header-actions">
