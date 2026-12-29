@@ -73,7 +73,9 @@ const ui = {
   searchOpen: false,
   searchQuery: '',
   playerOpen: false,
-  playerTab: 'controls', // controls | daf | video | notes
+  playerTab: 'controls', // controls | daf | video
+  dafMode: 'text', // text | printed
+  dafPageIndex: 0,
   dafTextState: { key: null, loading: false, pages: [], error: null },
 };
 
@@ -971,28 +973,58 @@ function renderPlayerOverlay() {
 
   if (ui.playerTab === 'daf' && dafRef) {
     const key = `${dafRef.sefariaName}:${dafRef.dapim.join(',')}`;
-    if (ui.dafTextState.key !== key && !ui.dafTextState.loading) {
+    const amudPages = dafRef.dapim.flatMap((d) => [
+      { daf: d, amud: 'a', label: `${d}a` },
+      { daf: d, amud: 'b', label: `${d}b` },
+    ]);
+    const activeIdx = Math.min(ui.dafPageIndex || 0, Math.max(0, amudPages.length - 1));
+    const activePage = amudPages[activeIdx];
+    const activePdfUrl = (shasName && activePage)
+      ? `https://www.shas.org/daf-pdf/api/?masechta=${shasName}&daf=${activePage.daf}&amud=${activePage.amud}`
+      : printedUrl;
+
+    if (ui.dafMode === 'text' && ui.dafTextState.key !== key && !ui.dafTextState.loading) {
       ui.dafTextState = { key, loading: true, pages: [], error: null };
       store.fetchDafText(dafRef.sefariaName, dafRef.dapim).then((pages) => {
         ui.dafTextState = { key, loading: false, pages, error: pages.length === 0 ? 'Text unavailable right now.' : null };
         if (ui.playerOpen && ui.playerTab === 'daf') renderPlayerOverlay();
       });
     }
+
     bodyHtml = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-        <span style="font-size:13px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>
-        ${printedUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(printedUrl)}" target="_blank" rel="noopener noreferrer">Printed Daf PDF ${ICONS.external}</a>` : ''}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+        <div class="segmented" style="margin:0;">
+          <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Gemara Text</button>
+          ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Printed Daf</button>` : ''}
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>
+          ${activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : ''}
+        </div>
       </div>
-      ${ui.dafTextState.loading
-        ? `<div class="empty-state"><div class="spinner"></div><p>Loading Gemara text from Sefaria…</p></div>`
-        : ui.dafTextState.error
-          ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
-          : `<div class="daf-text-box">
-              ${ui.dafTextState.pages.map((p) => `
-                <h4>${escapeHtml(p.heading)}</h4>
-                ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
-              `).join('')}
-            </div>`
+
+      ${ui.dafMode === 'printed' && activePdfUrl
+        ? `
+          <div class="pill-row" style="margin-bottom:10px;">
+            ${amudPages.map((pg, idx) => `
+              <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">Daf ${pg.label}</button>
+            `).join('')}
+          </div>
+          <div class="daf-pdf-wrap">
+            <iframe src="${escapeHtml(activePdfUrl)}#view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
+          </div>
+          <p class="helper-text">Source: shas.org. If your browser doesn't display inline PDFs, tap <strong>Open PDF</strong> above.</p>
+        `
+        : ui.dafTextState.loading
+          ? `<div class="empty-state"><div class="spinner"></div><p>Loading Gemara text from Sefaria…</p></div>`
+          : ui.dafTextState.error
+            ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
+            : `<div class="daf-text-box">
+                ${ui.dafTextState.pages.map((p) => `
+                  <h4>${escapeHtml(p.heading)}</h4>
+                  ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
+                `).join('')}
+              </div>`
       }
     `;
   } else if (ui.playerTab === 'video' && video) {
@@ -1322,6 +1354,14 @@ document.addEventListener('click', (e) => {
       break;
     case 'player-tab':
       ui.playerTab = target.dataset.ptab;
+      renderPlayerOverlay();
+      break;
+    case 'daf-mode':
+      ui.dafMode = target.dataset.mode;
+      renderPlayerOverlay();
+      break;
+    case 'daf-page':
+      ui.dafPageIndex = Number(target.dataset.index || 0);
       renderPlayerOverlay();
       break;
     case 'toggle-save': {
