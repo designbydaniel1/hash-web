@@ -1009,7 +1009,9 @@ function renderMiniPlayer() {
           <div class="mini-vol" title="Volume">
             <input id="mini-volume" type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volume" />
           </div>
-          <button class="mini-chip" data-action="open-player" title="Expand player">Expand</button>
+          <button class="icon-btn ghost" data-action="open-player" title="Expand player" aria-label="Expand player" style="width:36px; height:36px;">
+            ${ICONS.expand}
+          </button>
         </div>
       </div>
     </div>
@@ -1093,11 +1095,24 @@ function renderPlayerOverlay() {
     }
 
     const dafFontSize = Number(store.prefs.dafFontSize || 20);
+    const activeTextPage = ui.dafTextState.pages.find(
+      (p) => p.daf === activePage?.daf && p.amud === activePage?.amud
+    ) || ui.dafTextState.pages[0] || null;
+
     studyHtml = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-        <div class="segmented" style="margin:0;">
-          ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Printed Daf</button>` : ''}
-          <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Gemara Text</button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="segmented" style="margin:0;">
+            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Printed Daf</button>` : ''}
+            <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Gemara Text</button>
+          </div>
+          ${amudPages.length > 0 ? `
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${amudPages.map((pg, idx) => `
+                <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}" style="padding:5px 11px; font-size:12px;">Daf ${pg.label}</button>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           ${ui.dafMode === 'text' ? `
@@ -1106,19 +1121,12 @@ function renderPlayerOverlay() {
               <span class="daf-font-size-label">${dafFontSize}px</span>
               <button class="daf-font-btn" data-action="daf-font-size" data-delta="2" title="Bigger text" aria-label="Bigger text">A+</button>
             </div>
-          ` : ''}
-          <span style="font-size:12px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>
-          ${activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : ''}
+          ` : (activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : '')}
         </div>
       </div>
 
       ${ui.dafMode === 'printed' && activePdfUrl
         ? `
-          <div class="pill-row" style="margin-bottom:10px;">
-            ${amudPages.map((pg, idx) => `
-              <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">Daf ${pg.label}</button>
-            `).join('')}
-          </div>
           <div class="daf-pdf-wrap">
             <iframe src="${escapeHtml(activePdfUrl)}#navpanes=0&view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
           </div>
@@ -1129,10 +1137,10 @@ function renderPlayerOverlay() {
           : ui.dafTextState.error
             ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
             : `<div class="daf-text-box" style="font-size:${dafFontSize}px;">
-                ${ui.dafTextState.pages.map((p) => `
-                  <h4>${escapeHtml(p.heading)}</h4>
-                  ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
-                `).join('')}
+                ${activeTextPage ? `
+                  <h4>${escapeHtml(activeTextPage.heading)}</h4>
+                  ${activeTextPage.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
+                ` : ''}
               </div>`
       }
     `;
