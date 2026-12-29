@@ -1413,7 +1413,6 @@ function renderPlayerOverlay() {
           <div class="player-tools">
             <button class="pill-btn" data-action="cycle-speed">${player.speed}× Speed</button>
             <button class="pill-btn ${saved ? 'active' : ''}" data-action="toggle-save" data-id="${escapeHtml(ep.id)}">${saved ? ICONS.savedFilled + ' Saved' : ICONS.saved + ' Save'}</button>
-            <button class="pill-btn ${done ? 'active' : ''}" data-action="toggle-done" data-id="${escapeHtml(ep.id)}">${ICONS.check} ${done ? 'Done' : 'Mark Done'}</button>
             <button class="pill-btn ${sleepLabel ? 'active' : ''}" data-action="cycle-sleep">${ICONS.clock} ${sleepLabel ? sleepLabel : 'Sleep'}</button>
             <button class="pill-btn" data-action="share-ep" data-id="${escapeHtml(ep.id)}">${ICONS.share} Share</button>
           </div>
