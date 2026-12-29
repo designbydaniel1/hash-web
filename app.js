@@ -179,6 +179,38 @@ function renderPlaylistTile(series) {
   </button>`;
 }
 
+function renderContinueCard(ep, queueIds = 'inprogress') {
+  const isCurrent = player.current?.id === ep.id;
+  const isPlaying = isCurrent && player.isPlaying;
+  const progress = Math.max(0.02, Math.min(0.99, store.getProgress(ep)));
+  const pct = Math.round(progress * 100);
+  const art = ep.artwork || ep.seriesArtwork;
+  const bg = ep.seriesColor || '#0062E4';
+  const remainingSec = Math.max(0, Number(ep.duration || 0) - store.getPosition(ep.id));
+  const remLabel = remainingSec > 60 ? `${formatDurationShort(remainingSec)} left` : `${pct}%`;
+
+  return `<div class="continue-card ${isCurrent ? 'playing' : ''}" data-action="play-ep" data-id="${escapeHtml(ep.id)}" data-queue="${escapeHtml(queueIds)}">
+    <div class="continue-card-top">
+      <div class="ep-art" style="background:${escapeHtml(bg)}; width:44px; height:44px;">
+        ${art && isSecureHttps(art)
+          ? `<img src="${escapeHtml(art)}" alt="" loading="lazy" onerror="this.remove()" />`
+          : escapeHtml((ep.seriesTitle || 'HS').slice(0, 2).toUpperCase())}
+      </div>
+      <div class="continue-card-info">
+        <div class="continue-card-title">${escapeHtml(ep.title)}</div>
+        <div class="continue-card-meta">${escapeHtml(ep.seriesTitle || '')}</div>
+      </div>
+      <button class="play-circle-btn ${isCurrent ? 'active' : ''}" data-action="play-ep" data-id="${escapeHtml(ep.id)}" data-queue="${escapeHtml(queueIds)}" aria-label="${isPlaying ? 'Pause' : 'Play'}" style="width:34px; height:34px; flex-shrink:0;">
+        ${isPlaying ? ICONS.pause : ICONS.play}
+      </button>
+    </div>
+    <div class="continue-card-bottom">
+      <div class="ep-progress"><div class="ep-progress-fill" style="width:${pct}%"></div></div>
+      <span class="continue-card-pct">${escapeHtml(remLabel)}</span>
+    </div>
+  </div>`;
+}
+
 function renderEpisodeRow(ep, queueIds = null) {
   const isCurrent = player.current?.id === ep.id;
   const isPlaying = isCurrent && player.isPlaying;
@@ -317,8 +349,8 @@ function renderHomeScreen() {
           <h2 class="section-title">Continue Listening</h2>
           <button class="section-action" data-action="open-saved-tab" data-sub="progress">See all ${ICONS.chevronRight}</button>
         </div>
-        <div class="card">
-          ${inProgress.map((ep) => renderEpisodeRow(ep, 'inprogress')).join('')}
+        <div class="continue-grid">
+          ${inProgress.slice(0, 6).map((ep) => renderContinueCard(ep, 'inprogress')).join('')}
         </div>
       </section>
     ` : ''}
