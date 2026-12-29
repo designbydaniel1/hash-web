@@ -1115,7 +1115,7 @@ function renderPlayerOverlay() {
             `).join('')}
           </div>
           <div class="daf-pdf-wrap">
-            <iframe src="${escapeHtml(activePdfUrl)}#view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
+            <iframe src="${escapeHtml(activePdfUrl)}#navpanes=0&view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
           </div>
           <p class="helper-text">Source: shas.org. If your browser doesn't display inline PDFs, tap <strong>Open PDF</strong> above.</p>
         `
