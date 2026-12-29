@@ -2224,13 +2224,38 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   background: var(--secondary-surface);
 }
 
-.daf-font-size-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  min-width: 28px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+.daf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.daf-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.daf-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.daf-toolbar .seg-btn {
+  padding: 6px 11px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.daf-toolbar .pill-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .studio-grid {
@@ -2381,7 +2406,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   }
 
   .studio-title-label,
-  .studio-fullscreen-btn {
+  .studio-fullscreen-btn,
+  .studio-upnext {
     display: none !important;
   }
 

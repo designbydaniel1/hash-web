@@ -1256,28 +1256,23 @@ function renderPlayerOverlay() {
     ) || ui.dafTextState.pages[0] || null;
 
     studyHtml = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="daf-toolbar">
+        <div class="daf-toolbar-group">
           <div class="segmented" style="margin:0;">
-            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Printed Daf</button>` : ''}
-            <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Gemara Text</button>
+            ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Daf</button>` : ''}
+            <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Text</button>
           </div>
-          ${amudPages.length > 0 ? `
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              ${amudPages.map((pg, idx) => `
-                <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}" style="padding:5px 11px; font-size:12px;">Daf ${pg.label}</button>
-              `).join('')}
-            </div>
-          ` : ''}
+          ${amudPages.map((pg, idx) => `
+            <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">${pg.label}</button>
+          `).join('')}
         </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div class="daf-toolbar-group">
           ${ui.dafMode === 'text' ? `
             <div class="daf-font-controls" aria-label="Text size">
               <button class="daf-font-btn" data-action="daf-font-size" data-delta="-2" title="Smaller text" aria-label="Smaller text">A−</button>
-              <span class="daf-font-size-label">${dafFontSize}px</span>
               <button class="daf-font-btn" data-action="daf-font-size" data-delta="2" title="Bigger text" aria-label="Bigger text">A+</button>
             </div>
-          ` : (activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : '')}
+          ` : (activePdfUrl ? `<a class="pill-btn" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">PDF ${ICONS.external}</a>` : '')}
         </div>
       </div>
 
