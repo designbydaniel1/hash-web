@@ -23,7 +23,10 @@ import { AppStore, AudioPlayer } from './store.js';
 // ---------- Inline SVG Icons ----------
 const ICONS = {
   shiurim: `<svg viewBox="0 0 24 24" class="icon"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
-  daf: `<svg viewBox="0 0 24 24" class="icon"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  daf: `<svg viewBox="0 0 24 24" class="icon"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H3.5A1.5 1.5 0 0 1 2 16V5.5ZM22 5.5A1.5 1.5 0 0 0 20.5 4H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6A1.5 1.5 0 0 0 22 16V5.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`,
+  textDoc: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  printPage: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H3.5A1.5 1.5 0 0 1 2 16V5.5ZM22 5.5A1.5 1.5 0 0 0 20.5 4H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6A1.5 1.5 0 0 0 22 16V5.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  video: `<svg viewBox="0 0 24 24" class="icon icon-sm"><rect x="2" y="5" width="15" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m17 10 5-3v10l-5-3v-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
   series: `<svg viewBox="0 0 24 24" class="icon"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Zm-9 9 9 4.5 9-4.5M3 16.5 12 21l9-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   saved: `<svg viewBox="0 0 24 24" class="icon"><path d="M6 4h12v17l-6-4-6 4V4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
   savedFilled: `<svg viewBox="0 0 24 24" class="icon"><path d="M6 4h12v17l-6-4-6 4V4Z" fill="currentColor"/></svg>`,
@@ -370,8 +373,8 @@ function renderHomeScreen() {
       <div class="page-header-left">
         <img src="assets/logo.png" alt="Hashevaynu" class="mobile-brand-logo mobile-only" />
         <div>
-          <h1 class="page-title">Shiurim</h1>
-          <p class="page-subtitle">Yeshivas Hashevaynu · ${store.episodesById.size.toLocaleString()} shiurim</p>
+          <h1 class="page-title">Hashevaynu Shiurim</h1>
+          <p class="page-subtitle">${store.episodesById.size.toLocaleString()} shiurim</p>
         </div>
       </div>
       <div class="header-actions">
@@ -1135,8 +1138,8 @@ function renderMiniPlayer() {
         <div class="mini-right">
           ${dafRef
             ? `
-              <button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="text" title="Open Gemara Text">Daf Text</button>
-              ${SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] ? `<button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="printed" title="Open Printed Daf PDF">Printed Text</button>` : ''}
+              <button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="text" title="Open Gemara Text">${ICONS.textDoc} Daf Text</button>
+              ${SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] ? `<button class="mini-chip accent" data-action="open-daf-text-mode" data-id="${escapeHtml(ep.id)}" data-mode="printed" title="Open Printed Daf PDF">${ICONS.printPage} Printed Text</button>` : ''}
             `
             : `
               <button class="mini-chip" data-action="cycle-speed" title="Playback speed">${player.speed}×</button>
@@ -1144,7 +1147,7 @@ function renderMiniPlayer() {
                 ${saved ? ICONS.savedFilled : ICONS.saved}
               </button>
             `}
-          ${video ? `<button class="mini-chip accent" data-action="open-player-video" title="Watch video">Video</button>` : ''}
+          ${video ? `<button class="mini-chip accent" data-action="open-player-video" title="Watch video">${ICONS.video} Video</button>` : ''}
           <div class="mini-vol" title="Volume">
             <input id="mini-volume" type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volume" />
           </div>
