@@ -1658,13 +1658,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   height: 36px;
 }
 
-.overlay-header .segmented {
+.overlay-header .segmented,
+.daf-toolbar .segmented {
   padding: 3px;
+  border-radius: var(--radius-md);
 }
 
-.overlay-header .seg-btn {
+.overlay-header .seg-btn,
+.daf-toolbar .seg-btn {
   padding: 5px 12px;
   font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+  white-space: nowrap;
 }
 
 .overlay-body {
@@ -2346,12 +2352,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-}
-
-.daf-toolbar .seg-btn {
-  padding: 6px 11px;
-  font-size: 12px;
-  white-space: nowrap;
 }
 
 .daf-toolbar .pill-btn {
