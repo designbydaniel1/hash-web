@@ -1421,7 +1421,9 @@ function renderPlayerOverlay() {
               ${hasDescPane ? `<button class="seg-btn ${ui.playerTab === 'desc' ? 'active' : ''}" data-action="player-tab" data-ptab="desc">Topics</button>` : ''}
               ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
             </div>
-          ` : ''}
+          ` : `
+            <span class="mobile-only" style="font-size:16px; font-weight:800; letter-spacing:-0.02em; color:var(--text);">Hashevaynu</span>
+          `}
         </div>
         <div style="display:flex; align-items:center; gap:4px;">
           ${hasDafPane ? `
