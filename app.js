@@ -1218,6 +1218,20 @@ function renderPlayerOverlay() {
 
         ${hasStudyPane ? `<div class="${rightClasses}">${studyHtml}</div>` : ''}
       </div>
+
+      ${hasStudyPane && ui.playerTab !== 'controls' ? `
+        <div class="studio-mobile-transport">
+          <div class="studio-mobile-transport-meta">
+            <div class="studio-mobile-transport-title">${escapeHtml(ep.title)}</div>
+            <div class="studio-mobile-transport-time" id="studio-mob-time">${formatDuration(player.currentTime)} / ${formatDuration(dur)}</div>
+          </div>
+          <button class="icon-btn ghost" data-action="skip" data-delta="-15" aria-label="Back 15 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">-15</button>
+          <button class="play-circle-btn active" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}" style="width:38px; height:38px;">
+            ${player.isPlaying ? ICONS.pause : ICONS.play}
+          </button>
+          <button class="icon-btn ghost" data-action="skip" data-delta="30" aria-label="Forward 30 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">+30</button>
+        </div>
+      ` : ''}
     </div>
   `;
   playerOverlay.classList.remove('hidden');
@@ -1262,6 +1276,8 @@ function updateLiveTimeElements() {
   if (cur) cur.textContent = formatDuration(player.currentTime);
   const dEl = document.getElementById('player-time-dur');
   if (dEl) dEl.textContent = formatDuration(dur);
+  const mobTime = document.getElementById('studio-mob-time');
+  if (mobTime) mobTime.textContent = `${formatDuration(player.currentTime)} / ${formatDuration(dur)}`;
 }
 
 // ---------- Search Overlay ----------

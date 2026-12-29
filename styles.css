@@ -2071,3 +2071,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
     display: flex;
   }
 }
+
+/* Compact inline audio control strip on mobile when reading Daf / Video */
+.studio-mobile-transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--divider);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+@media (min-width: 880px) {
+  .studio-mobile-transport {
+    display: none;
+  }
+}
+
+.studio-mobile-transport-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-mobile-transport-title {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-mobile-transport-time {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
