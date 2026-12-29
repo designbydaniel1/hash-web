@@ -744,7 +744,7 @@ function renderSavedScreen() {
       <div class="page-header-left">
         <div>
           <h1 class="page-title">Saved</h1>
-          <p class="page-subtitle">Bookmarks, in-progress &amp; listening history</p>
+          <p class="page-subtitle desktop-only">Bookmarks, in-progress &amp; listening history</p>
         </div>
       </div>
       ${historyEps.length > 0 || inProgressEps.length > 0 ? `
