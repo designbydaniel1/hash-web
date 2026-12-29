@@ -1001,14 +1001,6 @@ function renderPlayerOverlay() {
         <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
     `;
-  } else if (ui.playerTab === 'notes') {
-    bodyHtml = `
-      <label style="display:block; font-size:13px; font-weight:600; color:var(--text-secondary); margin-bottom:8px;">Personal Notes (saved in your browser)</label>
-      <textarea id="player-notes-input" class="notes-area" placeholder="Write thoughts, references, or timestamps…">${escapeHtml(store.getNote(ep.id))}</textarea>
-      <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-        <button class="btn btn-primary btn-sm" data-action="save-note" data-id="${escapeHtml(ep.id)}">Save Note</button>
-      </div>
-    `;
   } else {
     bodyHtml = `
       <div class="player-hero horizontal">
@@ -1055,7 +1047,6 @@ function renderPlayerOverlay() {
           <button class="seg-btn ${ui.playerTab === 'controls' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Player</button>
           ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf Text</button>` : ''}
           ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
-          <button class="seg-btn ${ui.playerTab === 'notes' ? 'active' : ''}" data-action="player-tab" data-ptab="notes">Notes</button>
         </div>
         <button class="icon-btn ghost" data-action="close-player" aria-label="Close player">${ICONS.close}</button>
       </div>
