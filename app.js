@@ -755,10 +755,10 @@ function renderSavedScreen() {
       ` : ''}
     </div>
 
-    <div class="segmented">
-      <button class="seg-btn ${active === 'saved' ? 'active' : ''}" data-action="saved-tab" data-sub="saved">Bookmarks (${savedEps.length})</button>
-      <button class="seg-btn ${active === 'progress' ? 'active' : ''}" data-action="saved-tab" data-sub="progress">In Progress (${inProgressEps.length})</button>
-      <button class="seg-btn ${active === 'history' ? 'active' : ''}" data-action="saved-tab" data-sub="history">History (${historyEps.length})</button>
+    <div class="pill-row">
+      <button class="pill-btn ${active === 'saved' ? 'active' : ''}" data-action="saved-tab" data-sub="saved">Bookmarks (${savedEps.length})</button>
+      <button class="pill-btn ${active === 'progress' ? 'active' : ''}" data-action="saved-tab" data-sub="progress">In Progress (${inProgressEps.length})</button>
+      <button class="pill-btn ${active === 'history' ? 'active' : ''}" data-action="saved-tab" data-sub="history">History (${historyEps.length})</button>
     </div>
 
     ${list.length > 0 ? `
