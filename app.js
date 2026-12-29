@@ -1787,6 +1787,7 @@ document.addEventListener('click', (e) => {
       break;
     case 'open-player':
       ui.playerOpen = true;
+      ui.studioFullscreen = window.innerWidth >= 880;
       renderPlayerOverlay();
       syncUrl();
       break;
@@ -1796,6 +1797,7 @@ document.addEventListener('click', (e) => {
         if (player.current?.id !== ep.id) player.play(ep, null);
         ui.playerTab = 'daf';
         ui.playerOpen = true;
+        ui.studioFullscreen = window.innerWidth >= 880;
         renderPlayerOverlay();
         syncUrl();
       }
@@ -1827,7 +1829,7 @@ document.addEventListener('click', (e) => {
     case 'open-player-video':
       ui.mediaMode = 'video';
       ui.playerTab = 'controls';
-      ui.studioFullscreen = false;
+      ui.studioFullscreen = window.innerWidth >= 880;
       ui.playerOpen = true;
       if (player.isPlaying) player.togglePlay();
       renderPlayerOverlay();
@@ -1869,6 +1871,7 @@ document.addEventListener('click', (e) => {
         ui.dafMode = target.dataset.mode || 'text';
         ui.playerTab = 'daf';
         ui.playerOpen = true;
+        ui.studioFullscreen = window.innerWidth >= 880;
         renderPlayerOverlay();
         syncUrl();
       }
