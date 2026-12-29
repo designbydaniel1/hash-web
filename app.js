@@ -1281,8 +1281,8 @@ function renderPlayerOverlay() {
         <div class="daf-toolbar-group">
           ${ui.dafMode === 'text' ? `
             <div class="daf-font-controls" aria-label="Text size">
-              <button class="daf-font-btn" data-action="daf-font-size" data-delta="-2" title="Smaller text" aria-label="Smaller text">A−</button>
-              <button class="daf-font-btn" data-action="daf-font-size" data-delta="2" title="Bigger text" aria-label="Bigger text">A+</button>
+              <button class="daf-font-btn" data-action="daf-font-size" data-delta="-2" title="Smaller text" aria-label="Smaller text" style="font-family:var(--font-hebrew); font-size:15px;">א−</button>
+              <button class="daf-font-btn" data-action="daf-font-size" data-delta="2" title="Bigger text" aria-label="Bigger text" style="font-family:var(--font-hebrew); font-size:15px;">א+</button>
             </div>
           ` : (activePdfUrl ? `<a class="pill-btn" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">PDF ${ICONS.external}</a>` : '')}
         </div>
