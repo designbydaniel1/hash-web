@@ -1941,6 +1941,46 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   max-height: 860px;
 }
 
+.overlay-sheet.studio.fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+  z-index: 120;
+}
+
+.studio-grid.fullscreen-text {
+  grid-template-columns: 1fr !important;
+}
+
+.studio-grid.fullscreen-text .studio-left {
+  display: none !important;
+}
+
+.studio-grid.fullscreen-text .studio-right {
+  display: flex !important;
+  padding: 16px 24px 20px;
+}
+
+.studio-grid.fullscreen-text .daf-pdf-wrap {
+  min-height: 0;
+  height: 100%;
+}
+
+.studio-fullscreen-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--divider);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
 .studio-grid {
   flex: 1;
   min-height: 0;

@@ -46,6 +46,8 @@ const ICONS = {
   external: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M14 4h6v6M10 14L20 4M20 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   refresh: `<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   clock: `<svg viewBox="0 0 24 24" class="icon icon-sm"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  expand: `<svg viewBox="0 0 24 24" class="icon"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  collapse: `<svg viewBox="0 0 24 24" class="icon"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
 const TABS = [
@@ -73,7 +75,9 @@ const ui = {
   searchOpen: false,
   searchQuery: '',
   playerOpen: false,
-  playerTab: 'controls', // controls | daf | video
+  playerTab: 'controls', // controls | daf
+  mediaMode: 'audio', // audio | video
+  studioFullscreen: false,
   dafMode: 'text', // text | printed
   dafPageIndex: 0,
   dafTextState: { key: null, loading: false, pages: [], error: null },
@@ -1049,19 +1053,14 @@ function renderPlayerOverlay() {
   const video = store.findVideoForEpisode(ep);
   const sleepLabel = player.getSleepRemainingLabel();
   const shasName = dafRef ? SHAS_ORG_BY_SEFARIA[dafRef.sefariaName] : null;
+  const hasDafPane = Boolean(dafRef);
   const hasStudyPane = Boolean(dafRef || video);
+  const showVideoInLeft = Boolean(video && ui.mediaMode === 'video');
+  const isFullscreen = Boolean(hasDafPane && ui.studioFullscreen);
 
-  // Pick a valid right-pane tab automatically
-  if (ui.playerTab === 'daf' && !dafRef) ui.playerTab = video ? 'video' : 'controls';
-  if (ui.playerTab === 'video' && !video) ui.playerTab = dafRef ? 'daf' : 'controls';
-
-  const activeRightMode = (ui.playerTab === 'video' && video)
-    ? 'video'
-    : dafRef
-      ? 'daf'
-      : video
-        ? 'video'
-        : null;
+  if (!video && ui.mediaMode === 'video') ui.mediaMode = 'audio';
+  if (ui.playerTab === 'daf' && !dafRef) ui.playerTab = 'controls';
+  if (ui.playerTab === 'video' && !video) ui.playerTab = 'controls';
 
   // Build Up Next items from queue
   let upNext = [];
@@ -1070,22 +1069,22 @@ function renderPlayerOverlay() {
     if (idx >= 0) upNext = player.queue.slice(idx + 1, idx + 4);
   }
 
-  // Build Study Pane HTML (Printed Daf / Gemara Text / Video)
+  // Build Right Study Pane HTML
+  // - When Daf text exists: right pane ALWAYS shows Printed Daf / Gemara Text (even while Video plays on the left!)
+  // - When no Daf text exists but Video exists: right pane shows Video
   let studyHtml = '';
-  if (hasStudyPane) {
-    const amudPages = dafRef
-      ? dafRef.dapim.flatMap((d) => [
-          { daf: d, amud: 'a', label: `${d}a` },
-          { daf: d, amud: 'b', label: `${d}b` },
-        ])
-      : [];
+  if (hasDafPane) {
+    const amudPages = dafRef.dapim.flatMap((d) => [
+      { daf: d, amud: 'a', label: `${d}a` },
+      { daf: d, amud: 'b', label: `${d}b` },
+    ]);
     const activeIdx = Math.min(ui.dafPageIndex || 0, Math.max(0, amudPages.length - 1));
     const activePage = amudPages[activeIdx];
     const activePdfUrl = (shasName && activePage)
       ? `https://www.shas.org/daf-pdf/api/?masechta=${shasName}&daf=${activePage.daf}&amud=${activePage.amud}`
       : null;
 
-    if (dafRef && activeRightMode === 'daf' && ui.dafMode === 'text') {
+    if (ui.dafMode === 'text') {
       const key = `${dafRef.sefariaName}:${dafRef.dapim.join(',')}`;
       if (ui.dafTextState.key !== key && !ui.dafTextState.loading) {
         ui.dafTextState = { key, loading: true, pages: [], error: null };
@@ -1099,101 +1098,144 @@ function renderPlayerOverlay() {
     studyHtml = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
         <div class="segmented" style="margin:0;">
-          ${dafRef && shasName ? `<button class="seg-btn ${activeRightMode === 'daf' && ui.dafMode === 'printed' ? 'active' : ''}" data-action="studio-view" data-view="printed">Printed Daf</button>` : ''}
-          ${dafRef ? `<button class="seg-btn ${activeRightMode === 'daf' && ui.dafMode === 'text' ? 'active' : ''}" data-action="studio-view" data-view="text">Gemara Text</button>` : ''}
-          ${video ? `<button class="seg-btn ${activeRightMode === 'video' ? 'active' : ''}" data-action="studio-view" data-view="video">Video</button>` : ''}
+          ${shasName ? `<button class="seg-btn ${ui.dafMode === 'printed' ? 'active' : ''}" data-action="daf-mode" data-mode="printed">Printed Daf</button>` : ''}
+          <button class="seg-btn ${ui.dafMode === 'text' ? 'active' : ''}" data-action="daf-mode" data-mode="text">Gemara Text</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          ${dafRef && activeRightMode === 'daf' ? `<span style="font-size:12px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>` : ''}
-          ${activeRightMode === 'daf' && activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : ''}
+          <span style="font-size:12px; color:var(--text-secondary); font-weight:600;">${escapeHtml(dafRef.sefariaName.replace('_', ' '))} · Daf ${dafRef.dapim.join(', ')}</span>
+          ${activePdfUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(activePdfUrl)}" target="_blank" rel="noopener noreferrer">Open PDF ${ICONS.external}</a>` : ''}
         </div>
       </div>
 
-      ${activeRightMode === 'video' && video
+      ${ui.dafMode === 'printed' && activePdfUrl
         ? `
-          <div class="video-frame-wrap">
-            <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div class="pill-row" style="margin-bottom:10px;">
+            ${amudPages.map((pg, idx) => `
+              <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">Daf ${pg.label}</button>
+            `).join('')}
           </div>
+          <div class="daf-pdf-wrap">
+            <iframe src="${escapeHtml(activePdfUrl)}#view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
+          </div>
+          <p class="helper-text">Source: shas.org. If your browser doesn't display inline PDFs, tap <strong>Open PDF</strong> above.</p>
         `
-        : activeRightMode === 'daf' && ui.dafMode === 'printed' && activePdfUrl
-          ? `
-            <div class="pill-row" style="margin-bottom:10px;">
-              ${amudPages.map((pg, idx) => `
-                <button class="pill-btn ${idx === activeIdx ? 'active' : ''}" data-action="daf-page" data-index="${idx}">Daf ${pg.label}</button>
-              `).join('')}
-            </div>
-            <div class="daf-pdf-wrap">
-              <iframe src="${escapeHtml(activePdfUrl)}#view=FitH" title="Printed Daf ${escapeHtml(activePage?.label || '')}"></iframe>
-            </div>
-            <p class="helper-text">Source: shas.org. If your browser doesn't display inline PDFs, tap <strong>Open PDF</strong> above.</p>
-          `
-          : ui.dafTextState.loading
-            ? `<div class="empty-state"><div class="spinner"></div><p>Loading Gemara text from Sefaria…</p></div>`
-            : ui.dafTextState.error
-              ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
-              : `<div class="daf-text-box">
-                  ${ui.dafTextState.pages.map((p) => `
-                    <h4>${escapeHtml(p.heading)}</h4>
-                    ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
-                  `).join('')}
-                </div>`
+        : ui.dafTextState.loading
+          ? `<div class="empty-state"><div class="spinner"></div><p>Loading Gemara text from Sefaria…</p></div>`
+          : ui.dafTextState.error
+            ? `<div class="empty-state"><p>${escapeHtml(ui.dafTextState.error)}</p></div>`
+            : `<div class="daf-text-box">
+                ${ui.dafTextState.pages.map((p) => `
+                  <h4>${escapeHtml(p.heading)}</h4>
+                  ${p.lines.map((l) => `<div class="daf-text-line">${escapeHtml(l)}</div>`).join('')}
+                `).join('')}
+              </div>`
       }
+    `;
+  } else if (video) {
+    studyHtml = `
+      <div class="video-frame-wrap">
+        <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
     `;
   }
 
-  const leftClasses = (hasStudyPane && ui.playerTab !== 'controls')
+  const leftClasses = (hasStudyPane && ui.playerTab === 'daf')
     ? 'studio-left studio-left-hidden-mobile'
     : 'studio-left';
   const rightClasses = (hasStudyPane && ui.playerTab === 'controls')
     ? 'studio-right studio-right-hidden-mobile'
     : 'studio-right';
 
+  const mediaToggleHtml = (video && hasDafPane) ? `
+    <div style="display:flex; justify-content:center;">
+      <div class="segmented" style="margin:0;">
+        <button class="seg-btn ${!showVideoInLeft ? 'active' : ''}" data-action="media-mode" data-mode="audio">Audio</button>
+        <button class="seg-btn ${showVideoInLeft ? 'active' : ''}" data-action="media-mode" data-mode="video">Video</button>
+      </div>
+    </div>
+  ` : '';
+
+  const leftMediaHtml = (showVideoInLeft && hasDafPane)
+    ? `
+      <div class="video-frame-wrap">
+        <iframe src="https://www.youtube.com/embed/${escapeHtml(video.id)}" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div>
+        <h2 class="player-title" style="font-size:17px;">${escapeHtml(ep.title)}</h2>
+        <p class="player-series" data-action="open-series-from-player" data-id="${escapeHtml(ep.seriesId)}">${escapeHtml(ep.seriesTitle || 'Hashevaynu')}</p>
+      </div>
+    `
+    : `
+      <div class="player-hero ${hasStudyPane ? '' : 'horizontal'}" style="padding-bottom:6px;">
+        <div class="player-art" style="${hasStudyPane ? 'width:112px; height:112px; font-size:32px;' : ''}">
+          ${art && isSecureHttps(art) ? `<img src="${escapeHtml(art)}" alt="" onerror="this.remove()" />` : 'HS'}
+        </div>
+        <div style="flex:1; min-width:0;">
+          <h2 class="player-title" style="${hasStudyPane ? 'font-size:18px;' : ''}">${escapeHtml(ep.title)}</h2>
+          <p class="player-series" data-action="open-series-from-player" data-id="${escapeHtml(ep.seriesId)}">${escapeHtml(ep.seriesTitle || 'Hashevaynu')}</p>
+          <p class="hero-meta" style="color:var(--text-secondary);">${escapeHtml(formatDate(ep.date))}${ep.duration ? ' · ' + formatDurationShort(ep.duration) : ''}</p>
+        </div>
+      </div>
+
+      <div class="player-scrubber">
+        <input id="player-scrubber" class="scrubber-input" type="range" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(player.currentTime)}" />
+        <div class="scrubber-times">
+          <span id="player-time-cur">${formatDuration(player.currentTime)}</span>
+          <span id="player-time-dur">${formatDuration(dur)}</span>
+        </div>
+      </div>
+
+      <div class="player-transport" style="margin:6px 0;">
+        <button class="transport-skip" data-action="skip" data-delta="-15" aria-label="Back 15 seconds">-15s</button>
+        <button class="transport-play" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}">
+          ${player.isPlaying ? ICONS.pause : ICONS.play}
+        </button>
+        <button class="transport-skip" data-action="skip" data-delta="30" aria-label="Forward 30 seconds">+30s</button>
+      </div>
+    `;
+
+  const inlineTransportBar = `
+    <div class="${isFullscreen ? 'studio-fullscreen-bar' : 'studio-mobile-transport'}">
+      <div class="studio-mobile-transport-meta">
+        <div class="studio-mobile-transport-title">${escapeHtml(ep.title)}</div>
+        <div class="studio-mobile-transport-time" id="studio-mob-time">${formatDuration(player.currentTime)} / ${formatDuration(dur)}</div>
+      </div>
+      <button class="icon-btn ghost" data-action="skip" data-delta="-15" aria-label="Back 15 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">-15</button>
+      <button class="play-circle-btn active" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}" style="width:38px; height:38px;">
+        ${player.isPlaying ? ICONS.pause : ICONS.play}
+      </button>
+      <button class="icon-btn ghost" data-action="skip" data-delta="30" aria-label="Forward 30 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">+30</button>
+    </div>
+  `;
+
   playerOverlay.innerHTML = `
-    <div class="overlay-sheet ${hasStudyPane ? 'studio' : 'wide'}">
+    <div class="overlay-sheet ${hasStudyPane ? 'studio' : 'wide'} ${isFullscreen ? 'fullscreen' : ''}">
       <div class="overlay-header">
         <div style="display:flex; align-items:center; gap:12px; min-width:0;">
           <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-secondary);">
-            ${hasStudyPane ? 'Study Studio' : 'Now Playing'}
+            ${isFullscreen ? 'Full Screen Text' : (hasStudyPane ? 'Study Studio' : 'Now Playing')}
           </span>
-          ${hasStudyPane ? `
+          ${hasStudyPane && !isFullscreen ? `
             <div class="segmented mobile-studio-tabs" style="margin:0;">
-              <button class="seg-btn ${ui.playerTab === 'controls' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Player</button>
+              <button class="seg-btn ${ui.playerTab !== 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="controls">Player</button>
               ${dafRef ? `<button class="seg-btn ${ui.playerTab === 'daf' ? 'active' : ''}" data-action="player-tab" data-ptab="daf">Daf</button>` : ''}
-              ${video ? `<button class="seg-btn ${ui.playerTab === 'video' ? 'active' : ''}" data-action="player-tab" data-ptab="video">Video</button>` : ''}
             </div>
           ` : ''}
         </div>
-        <button class="icon-btn ghost" data-action="close-player" aria-label="Close player">${ICONS.close}</button>
+        <div style="display:flex; align-items:center; gap:4px;">
+          ${hasDafPane ? `
+            <button class="icon-btn ghost" data-action="toggle-studio-fullscreen" title="${isFullscreen ? 'Exit full screen text' : 'Full screen text'}" aria-label="${isFullscreen ? 'Exit full screen text' : 'Full screen text'}">
+              ${isFullscreen ? ICONS.collapse : ICONS.expand}
+            </button>
+          ` : ''}
+          <button class="icon-btn ghost" data-action="close-player" aria-label="Close player">${ICONS.close}</button>
+        </div>
       </div>
 
-      <div class="studio-grid ${hasStudyPane ? 'split' : ''}">
+      <div class="studio-grid ${hasStudyPane ? 'split' : ''} ${isFullscreen ? 'fullscreen-text' : ''}">
         <div class="${leftClasses}">
-          <div class="player-hero ${hasStudyPane ? '' : 'horizontal'}" style="padding-bottom:6px;">
-            <div class="player-art" style="${hasStudyPane ? 'width:112px; height:112px; font-size:32px;' : ''}">
-              ${art && isSecureHttps(art) ? `<img src="${escapeHtml(art)}" alt="" onerror="this.remove()" />` : 'HS'}
-            </div>
-            <div style="flex:1; min-width:0;">
-              <h2 class="player-title" style="${hasStudyPane ? 'font-size:18px;' : ''}">${escapeHtml(ep.title)}</h2>
-              <p class="player-series" data-action="open-series-from-player" data-id="${escapeHtml(ep.seriesId)}">${escapeHtml(ep.seriesTitle || 'Hashevaynu')}</p>
-              <p class="hero-meta" style="color:var(--text-secondary);">${escapeHtml(formatDate(ep.date))}${ep.duration ? ' · ' + formatDurationShort(ep.duration) : ''}</p>
-            </div>
-          </div>
-
-          <div class="player-scrubber">
-            <input id="player-scrubber" class="scrubber-input" type="range" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(player.currentTime)}" />
-            <div class="scrubber-times">
-              <span id="player-time-cur">${formatDuration(player.currentTime)}</span>
-              <span id="player-time-dur">${formatDuration(dur)}</span>
-            </div>
-          </div>
-
-          <div class="player-transport" style="margin:6px 0;">
-            <button class="transport-skip" data-action="skip" data-delta="-15" aria-label="Back 15 seconds">-15s</button>
-            <button class="transport-play" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}">
-              ${player.isPlaying ? ICONS.pause : ICONS.play}
-            </button>
-            <button class="transport-skip" data-action="skip" data-delta="30" aria-label="Forward 30 seconds">+30s</button>
-          </div>
+          ${mediaToggleHtml}
+          ${leftMediaHtml}
 
           <div class="player-tools">
             <button class="pill-btn" data-action="cycle-speed">${player.speed}× Speed</button>
@@ -1219,19 +1261,7 @@ function renderPlayerOverlay() {
         ${hasStudyPane ? `<div class="${rightClasses}">${studyHtml}</div>` : ''}
       </div>
 
-      ${hasStudyPane && ui.playerTab !== 'controls' ? `
-        <div class="studio-mobile-transport">
-          <div class="studio-mobile-transport-meta">
-            <div class="studio-mobile-transport-title">${escapeHtml(ep.title)}</div>
-            <div class="studio-mobile-transport-time" id="studio-mob-time">${formatDuration(player.currentTime)} / ${formatDuration(dur)}</div>
-          </div>
-          <button class="icon-btn ghost" data-action="skip" data-delta="-15" aria-label="Back 15 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">-15</button>
-          <button class="play-circle-btn active" data-action="toggle-play" aria-label="${player.isPlaying ? 'Pause' : 'Play'}" style="width:38px; height:38px;">
-            ${player.isPlaying ? ICONS.pause : ICONS.play}
-          </button>
-          <button class="icon-btn ghost" data-action="skip" data-delta="30" aria-label="Forward 30 seconds" style="font-size:12px; font-weight:700; width:34px; height:34px;">+30</button>
-        </div>
-      ` : ''}
+      ${(isFullscreen || (hasStudyPane && ui.playerTab === 'daf')) ? inlineTransportBar : ''}
     </div>
   `;
   playerOverlay.classList.remove('hidden');
@@ -1511,15 +1541,32 @@ document.addEventListener('click', (e) => {
     }
     case 'close-player':
       ui.playerOpen = false;
+      ui.studioFullscreen = false;
       renderPlayerOverlay();
       break;
+    case 'toggle-studio-fullscreen':
+      ui.studioFullscreen = !ui.studioFullscreen;
+      renderPlayerOverlay();
+      break;
+    case 'media-mode': {
+      const mode = target.dataset.mode;
+      ui.mediaMode = mode;
+      if (mode === 'video' && player.isPlaying) {
+        player.togglePlay();
+      }
+      renderPlayerOverlay();
+      break;
+    }
     case 'player-tab':
       ui.playerTab = target.dataset.ptab;
       renderPlayerOverlay();
       break;
     case 'open-player-video':
-      ui.playerTab = 'video';
+      ui.mediaMode = 'video';
+      ui.playerTab = 'controls';
+      ui.studioFullscreen = false;
       ui.playerOpen = true;
+      if (player.isPlaying) player.togglePlay();
       renderPlayerOverlay();
       break;
     case 'studio-view': {
@@ -1654,6 +1701,7 @@ document.addEventListener('keydown', (e) => {
 
   if (e.key === 'Escape') {
     if (ui.searchOpen) { ui.searchOpen = false; renderSearchOverlay(); }
+    else if (ui.studioFullscreen) { ui.studioFullscreen = false; renderPlayerOverlay(); }
     else if (ui.playerOpen) { ui.playerOpen = false; renderPlayerOverlay(); }
     else if (!modalOverlay.classList.contains('hidden')) { modalOverlay.classList.add('hidden'); }
     return;
