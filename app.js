@@ -1359,15 +1359,7 @@ function renderSearchOverlay() {
 function renderSearchResultsHtml(rawQuery) {
   const q = rawQuery.trim().toLowerCase();
   if (!q) {
-    return `
-      <div style="margin-bottom:14px;">
-        <div class="hero-eyebrow" style="margin-bottom:8px; color:var(--text-secondary);">Popular Topics</div>
-        <div class="pill-row">
-          ${TOPICS.slice(0, 8).map((t) => `<button class="pill-btn" data-action="search-chip" data-q="${escapeHtml(t.name)}">${escapeHtml(t.name)}</button>`).join('')}
-        </div>
-      </div>
-      <p class="helper-text">Try searching for “Temurah 4”, “Shabbos”, “moonLight”, or “Basar B’Chalav”.</p>
-    `;
+    return `<p class="helper-text" style="margin:0;">Try searching for “Temurah 4”, “Shabbos”, “moonLight”, or “Basar B’Chalav”.</p>`;
   }
 
   const terms = q.split(/\s+/).filter(Boolean);
