@@ -798,17 +798,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   }
 }
 
-/* Continue Listening side-by-side cards */
+/* Continue Listening horizontal scroller (last 6) */
 .continue-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  display: flex;
   gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
 }
 
-@media (min-width: 900px) {
-  .continue-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.continue-grid::-webkit-scrollbar { height: 6px; }
+.continue-grid::-webkit-scrollbar-thumb {
+  background: var(--divider);
+  border-radius: var(--radius-pill);
 }
 
 .continue-card {
@@ -816,6 +819,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
+  width: 280px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
   padding: 12px;
   background: var(--surface);
   border: 1px solid var(--divider);
