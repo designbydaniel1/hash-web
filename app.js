@@ -1633,12 +1633,12 @@ function renderMobileAppBanner() {
     ? 'Hashevaynu for iOS'
     : platform === 'android'
       ? 'Hashevaynu for Android'
-      : 'Get the Hashevaynu App';
+      : 'Hashevaynu App';
   const sub = platform === 'ios'
     ? 'Free on the App Store'
     : platform === 'android'
       ? 'Free on Google Play'
-      : 'Listen offline on iOS & Android';
+      : 'Free for mobile';
 
   const actionsHtml = platform === 'ios'
     ? `<a class="app-banner-btn" href="${LINKS.iosApp}" target="_blank" rel="noopener noreferrer">Get</a>`
